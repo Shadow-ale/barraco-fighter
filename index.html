@@ -164,7 +164,41 @@ function startFight(){
  round=1;newRound()}
 function newRound(){
  for(const[f,x,d]of[[P,170,1],[C,470,-1]])Object.assign(f,{force:null,x,y:FLOOR,vy:0,hp:100,st:'idle',t:0,hit:0,face:d,dash:0,cn:0,air:null,dive:0,ssj:0,red:0,wind:0,hb:0,pend:null,blk:0,combo:0,mem:null});
- projs=[];fx=[];walls=[];timer=99;scene='fight';maria={x:-40,t:0,txt:'ROUND '+round,fala:round===3?'ÚLTIMO ROUND!':'LUTEM!'};msgT=0;fala(round===3?'Último round':'Round '+round)}
+ projs=[];fx=[];walls=[];timer=99;scene='fight';maria={x:-40,t:0,txt:'ROUND '+round,fala:round===3?'ÚLTIMO ROUND!':'LUTEM!'};msgT=0;
+ if(round===1){intro={t:0,f1:frase(P.ch),f2:frase(C.ch)};P.x=-70;C.x=W+70}else{intro=null;fala(round===3?'Último round':'Round '+round)}}
+/* ===== INTRO ANTES DA LUTA: cada lutador entra e solta uma frase ===== */
+const FRASES={
+ 'XANDÃO':['Já calculei 12 jogadas à frente.','Xeque-mate em três golpes.'],
+ 'GIGA':['Sai da frente que lá vem o touchdown!','Quanto maior, mais barulho faz a queda.'],
+ 'CALTINHO':['Relaxa... vai ser rapidinho.','Paz e amor. Depois do round.'],
+ 'GUSTAVO':['O Treze vai te buscar!','Senta. Fica. Apanha.'],
+ 'GUARA':['Esse chinelo já voltou sozinho de longe.','Tô de chinelo e ainda te alcanço.'],
+ 'PATRICK':['Vou sumir do chão e aparecer no teu pé.','Hoje o buraco é mais embaixo.'],
+ 'NABA':['Daqui eu já te alcanço.','Óculos no lugar. Pode vir.'],
+ 'CASTOR':['Pequeno, mas o soco chega.','Quanto mais alto, mais fácil de acertar.'],
+ 'PAPITO':['A barba já ganhou essa.','Cabeçada de graça pra quem chegar perto.'],
+ 'LUB':['Vou ser rápida. Você nem vai ver.','Arruma a casa antes de apanhar.'],
+ 'KIM':['Disciplina vence força.','Um chute. É só o que eu preciso.'],
+ 'WILL':['Pode vir que eu aguento.','Respeita o boné.'],
+ 'NIEBAS':['Já tô pegando fogo.','Esquenta que hoje tem churrasco de rival.'],
+ 'BENEGOL':['Bola no pé e você no chão.','Hoje o placar é de goleada.'],
+ 'PINGU':['A capa é só pra dar estilo.','Noite boa pra fazer justiça na rep.'],
+ 'PELADO':['Nem roupa eu precisei.','Cuidado com o vaso, hein.']};
+const frase=c=>{const l=FRASES[c.nome]||['Bora!','Vem!'];return l[(Math.random()*l.length)|0]};
+let intro=null;
+function quebra(s,n){const w=s.split(' '),o=[''];for(const p of w){if((o[o.length-1]+' '+p).trim().length>n)o.push(p);else o[o.length-1]=(o[o.length-1]+' '+p).trim()}return o}
+function drawIntro(){if(!intro)return;const t=intro.t;
+ // faixas de cinema
+ const bar=Math.min(1,t/15)*34;px('#000',0,0,W,bar);px('#000',0,H-bar,W,bar);
+ if(t<50){const a=Math.min(1,t/12);txt(P.ch.nome,W/2-110,70,16,ID.telha,'center',1);txt('VS',W/2,70,14,ID.osso,'center',1);txt(C.ch.nome,W/2+110,70,16,'#3fa9f5','center',1)}
+ const fala1=t>=45&&t<135,fala2=t>=135&&t<225;
+ if(fala1)bolha(P,intro.f1,ID.telha);if(fala2)bolha(C,intro.f2,'#3fa9f5');
+ if(t>25&&t<225)txt('ENTER / SOCO PULA',W-12,H-12,4.6,ID.cinza,'right',1)}
+function bolha(f,s,cor){const ls=quebra(s,20),w=Math.max(...ls.map(l=>l.length))*6.2+22,h=ls.length*15+14;
+ const top=Math.max(84,f.y-176*f.ch.sy*ZS-h-14); /* nunca por cima do placar */let x=Math.max(w/2+6,Math.min(W-w/2-6,f.x));
+ px(cor,x-w/2-2,top-2,w+4,h+4);px('#f4efe4',x-w/2,top,w,h);
+ const tx=Math.max(x-w/2+10,Math.min(x+w/2-18,f.x));px('#f4efe4',tx,top+h,8,7);px('#f4efe4',tx+2,top+h+7,4,4);
+ ls.forEach((l,i)=>txt(l,x,top+18+i*15,6.8,'#151515','center',1))}
 function say(s,t){msg=s;msgT=t}
 function pop(x,y,s,col){fx.push({k:'txt',x,y,s,col:col||'#EDE8DD',t:30})}
 
@@ -417,6 +451,13 @@ function update(){
    else if(t.y>70&&t.y<330){const i=(t.x<W/2?0:1)+(t.y<198?0:2);if(i===stSel)startFight();else stSel=i}}
   if(press('ok')||press('punch'))startFight();
  }else if(scene==='fight'){
+  if(intro){const it=intro;it.t++;
+   for(const[f,alvo,d]of[[P,170,1],[C,470,-1]]){f.face=d;const dx=alvo-f.x;if(Math.abs(dx)>2){f.x+=Math.sign(dx)*Math.min(6,Math.abs(dx));f.st='walk'}else{f.x=alvo;f.st='idle'}}
+   P.force=it.t>=45&&it.t<75?'win':null;C.force=it.t>=135&&it.t<165?'win':null;
+   if(it.t===45)fala(it.f1);if(it.t===135)fala(it.f2);
+   const pula=it.t>20&&(press('ok')||press('punch')||tap);tap=null;
+   if(it.t>=225||pula){intro=null;P.force=C.force=null;P.x=170;C.x=470;P.st=C.st='idle';fala('Round 1')}
+   return}
   if(maria){maria.t++;if(maria.t===110){say('FIGHT!',40);fala('Lutem!');SOM.bip()}maria.x+=maria.t<60?6:maria.t<110?0:6;if(maria.x>W+60)maria=null}
   if(msgT>0)msgT--;
   if(pausa>0){pausa--;for(const f of[P,C])if(f.trem>0)f.trem--;}
@@ -824,8 +865,8 @@ function drawMaria(m){
  if(imgOk('maria')){const x=Math.round(m.x),mm=SMETA.maria,H=200,sc=H/mm.h,w=mm.w*sc,bob=m.t<60||m.t>110?Math.abs(Math.sin(m.t/3))*-3:0;
   G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(x,FLOOR+1,26,6,0,0,7);G.fill();
   G.imageSmoothingEnabled=false;G.drawImage(SPR.maria,x-w/2,FLOOR-H+bob,w,H);
-  txt(m.txt,x,FLOOR-H+bob+H*.1+4,9,'#111','center',1);
-  if(m.t>55&&m.t<110){px('#EDE8DD',x+30,FLOOR-H-14,120,24);px('#fff',x+30,FLOOR-H+8,8,8);txt(m.fala,x+90,FLOOR-H+5,8,'#D9622B','center',1)}
+  txt(m.txt,x,FLOOR-H+bob+31,6.2,'#111','center',1); /* cabe dentro da plaquinha */
+  if(m.t>55&&m.t<110){const bx=x+36,by=FLOOR-H+52;px('#D9622B',bx-2,by-2,112,26);px('#f4efe4',bx,by,108,22);px('#f4efe4',bx-6,by+14,8,6);txt(m.fala,bx+54,by+16,7,'#D9622B','center',1)} /* balão ao lado da cabeça, longe da placa O BARRACO */
   return}
  const x=Math.round(m.x),y=FLOOR,s=m.t<60||m.t>110?Math.sin(m.t/3)*4:0;
  g.save();g.translate(x,y);
@@ -848,7 +889,7 @@ function drawJorge(){
  g.save();g.translate(585,276);g.scale(.5,.5);g.translate(0,-FLOOR);
  spr({noShadow:1,ch:JORGE,x:0,y:FLOOR,face:-1,st:falando?'special':'idle',t:20,hit:0});g.restore();
  txt('JORGE',585,288,5,'#fff4d6');
- if(falando){const s=BRONCAS[fala];g.font='400 14px '+FONTE;const w=g.measureText(s).width+16;px(ID.osso,590-w,184,w,22);px(ID.osso,582,204,8,6);txt(s,590-w/2,200,6.5,ID.preto,'center',1)}
+ if(falando&&!intro&&!(typeof maria!=='undefined'&&maria)){const s=BRONCAS[fala]; /* cala durante a intro e o anúncio do round */g.font='400 14px '+FONTE;const w=g.measureText(s).width+16;px(ID.osso,590-w,184,w,22);px(ID.osso,582,204,8,6);txt(s,590-w/2,200,6.5,ID.preto,'center',1)}
 }
 // Treze, o border collie, indo e voltando na borda do fundo da piscina
 function drawTreze(){
@@ -1158,8 +1199,9 @@ function draw(){
  walls.forEach(drawWall);
  [P,C].sort((a,b)=>(a.st==='idle'||a.st==='walk')?-1:1).forEach(f=>spr(f));
  projs.forEach(drawProj);fx.filter(w=>w.k==='hit'||w.k==='txt').forEach(drawFx);
- if(maria)drawMaria(maria);
+ if(maria&&!intro)drawMaria(maria);
  g.restore();
+ drawIntro();
  if(scene==='end')return finalScreen();
  hud();
  if(msgT>0)txt(msg,W/2,180,msg.length>14?16:30,ID.osso);
@@ -1240,7 +1282,7 @@ function controle(){
   c.on('close',()=>{R=null;$('est').textContent='RECONECTANDO...';$('est').className='';if(pTry++<20)setTimeout(liga,1500);else falha()});
   c.on('error',()=>{})};
  pr.on('open',liga);pr.on('error',e=>{if(e&&e.type==='peer-unavailable'){if(pTry++<6)setTimeout(liga,1500);else falha()}});
- setInterval(()=>{if(R&&R.open)envia({})},2000); /* batida de coração: a tela sabe que o celular segue ali */
+ setInterval(()=>{if(R&&R.open)envia({})},2000); /* batida de coração */
 }
 if(CTRL)controle();
 }
