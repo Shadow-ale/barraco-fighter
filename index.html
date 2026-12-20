@@ -1403,8 +1403,8 @@ const BICHOS={rato:{n:'RATO',hp:12,v:1.6,d:7,$:2,h:26,cor:'#888'},barata:{n:'BAR
  calango:{n:'CALANGO',hp:20,v:2.8,d:9,$:3,h:20,cor:'#8a6a3a'},urutau:{n:'URUTAU',hp:22,v:1.8,d:10,$:4,h:34,cor:'#7a5a3a',voa:1}};
 const FASES=[{nome:'O QUINTAL',bichos:['rato','barata']},{nome:'A COZINHA',bichos:['lagartixa','gamba']},{nome:'O TELHADO',bichos:['calango','urutau']}];
 /* armas do Bona: usadas no botão ESPECIAL */
-const ARMAS=[{k:'chinelo',n:'CHINELO',p:0,desc:'Arremessa e volta. Grátis!'},{k:'vassoura',n:'VASSOURA',p:15,desc:'Alcance longo, bate em tudo na frente'},
- {k:'rodo',n:'RODO',p:30,desc:'Golpe pesado, empurra longe'},{k:'inseticida',n:'INSETICIDA',p:45,desc:'Nuvem venenosa: mata barata na hora'}];
+const ARMAS=[{k:'chinelo',n:'CHINELO',p:0,desc:'Chinelada de perto · ★ arremessa'},{k:'vassoura',n:'VASSOURA',p:15,desc:'Vassourada de longe · ★ giro largo'},
+ {k:'rodo',n:'RODO',p:30,desc:'Rodada pesada, empurra · ★ pancadão'},{k:'inseticida',n:'INSETICIDA',p:45,desc:'Borrifa veneno · ★ nuvem que mata barata'}];
 let HI=null; // estado da história
 const LVW=3400,CH=FLOOR; // largura da fase e chão
 function comecaHist(){mode='hist';zera();montaPads();
@@ -1426,7 +1426,7 @@ function golpeHist(dano,alc,alto,empurra){const pj=HI.pj;
  for(const m of HI.mobs){if(m.hp<=0)continue;const dx=(m.x-pj.x)*pj.face;
   if(dx>-10&&dx<alc&&Math.abs((m.y-m.b.h/2)-(pj.y-50))<alto){m.hp-=dano;m.hit=10;m.x+=pj.face*(empurra||12);SOM.chute();
    HI.fx.push({x:m.x,y:m.y-m.b.h,t:20,s:'-'+Math.round(dano)});if(m.hp<=0)morreMob(m)}}}
-function morreMob(m){HI.drops.push({x:m.x,y:m.y-10,vy:-4,v:m.b.$,t:0});HI.fx.push({x:m.x,y:m.y-m.b.h-10,t:30,s:'POF!'})}
+function morreMob(m){HI.moedas+=m.b.$;SOM.bip();HI.fx.push({x:m.x,y:m.y-m.b.h-10,t:34,s:'+R$ '+m.b.$}) /* cada bicho derrotado já paga na hora */}
 function usaArma(){const pj=HI.pj,a=HI.arma;if(pj.cd>0)return;
  if(a==='chinelo'){HI.proj.push({x:pj.x+pj.face*20,y:pj.y-60,vx:pj.face*9,t:0,k:'chinelo',volta:0});pj.cd=28}
  else if(a==='vassoura'){golpeHist(14,120,70,20);pj.cd=24;HI.fx.push({x:pj.x+pj.face*60,y:pj.y-50,t:12,arco:'vassoura'})}
@@ -1452,7 +1452,9 @@ function updHist(){HI.t++;
  if(pj.t>0){pj.t--;if(!pj.t)pj.st='idle'}
  if(pj.st==='idle'||pj.st==='walk')pj.st=pj.y<pe2-2?'air':(K.left||K.right)?'walk':'idle';
  if(pj.st==='air'&&pj.y>=pe2)pj.st='idle';
- if(press('punch')&&!pj.t){pj.st='punch';pj.t=12;golpeHist(8,70,70,10);SOM.vento()}
+ if(press('punch')&&!pj.t){const A={chinelo:[9,78,12],vassoura:[12,118,18],rodo:[18,98,40],inseticida:[7,92,8]}[HI.arma];
+  pj.st='punch';pj.t=14;golpeHist(A[0],A[1],75,A[2]);SOM.vento();HI.fx.push({x:pj.x+pj.face*A[1]*.55,y:pj.y-55,t:10,arco:HI.arma})
+  if(HI.arma==='inseticida')HI.proj.push({x:pj.x+pj.face*40,y:pj.y-60,vx:pj.face*2,t:40,k:'nuvem'})}
  if(press('kick')&&!pj.t){pj.st='kick';pj.t=18;golpeHist(12,85,60,18);SOM.vento()}
  if(press('special'))usaArma();
  // pisão: cair em cima do bicho mata (estilo Mario)
@@ -1515,14 +1517,15 @@ function drawHist(){g=G;
  for(const m of HI.mobs)if(m.hp>0){const x=m.x-cam;if(x>-60&&x<W+60)bichoSpr(m,x,m.y)}
  for(const q of HI.proj){const x=q.x-cam;if(q.k==='chinelo'){G.save();G.translate(x,q.y);G.rotate(q.t/2);px('#2e86de',-10,-4,20,8);px('#fff',-2,-4,3,8);G.restore()}
   else{G.fillStyle='rgba(140,230,120,'+(.5-q.t/160)+')';for(let i=0;i<5;i++){G.beginPath();G.arc(x+Math.cos(i*1.3+q.t/8)*18,q.y+Math.sin(i*2)*14,16+q.t/8,0,7);G.fill()}}}
- for(const e of HI.fx){const x=e.x-cam;if(e.arco){G.strokeStyle=e.arco==='rodo'?'#ccc':'#e5c07b';G.lineWidth=6;G.beginPath();G.arc(x,e.y,40,-1.2,1.2);G.stroke()}else txt(e.s,x,e.y-(30-e.t),6,'#fff','center')}
+ for(const e of HI.fx){const x=e.x-cam;if(e.arco){G.strokeStyle={rodo:'#ddd',vassoura:'#e5c07b',chinelo:'#2e86de',inseticida:'#7ee07e'}[e.arco];G.globalAlpha=e.t/12;G.lineWidth=6;G.beginPath();const f=HI.pj.face>0?0:Math.PI;G.arc(x,e.y,40,f-1.2,f+1.2);G.stroke();G.globalAlpha=1}else txt(e.s,x,e.y-(30-e.t),6,'#fff','center')}
  const pj=HI.pj;if(!(pj.inv>0&&tick%6<3))spr({...pj,x:pj.x-cam});
- armaIcon(HI.arma,pj.x-cam+pj.face*18,pj.y-56);
+ {const bate=pj.st==='punch'&&pj.t>0,ang=bate?pj.face*(1.6-pj.t/14*2.2):pj.face*.3;
+  G.save();G.translate(pj.x-cam+pj.face*(bate?60:34),pj.y-(bate?118:108));G.rotate(ang);G.scale(1.8,1.8);armaIcon(HI.arma,0,-6);G.restore()}
  // HUD
  px('#000a',8,8,250,40);txt(FASES[HI.fase].nome,16,24,5.5,ID.telha,'left',1);
  px('#333',16,32,160,8);px(pj.hp>30?'#2ecc71':'#e74c3c',16,32,160*Math.max(0,pj.hp)/100,8);
  txt('♥'.repeat(Math.max(0,HI.vidas)),190,40,6,'#e74c3c','left',1);txt('R$ '+HI.moedas,W-16,26,7,'#f1c40f','right',1);
- txt('ARMA: '+ARMAS.find(a=>a.k===HI.arma).n+' ('+(touch?'★':tec('special'))+')',W-16,44,4.5,ID.osso,'right',1);
+ txt(ARMAS.find(a=>a.k===HI.arma).n+': '+(touch?'SOCO':tec('punch'))+' BATE · '+(touch?'★':tec('special'))+' ESPECIAL',W-16,44,4.5,ID.osso,'right',1);
  if(msgT>0){msgT--;txt(msg,W/2,120,12,ID.osso,'center')}
  if(HI.etapa==='morreu'){px('#000b',0,0,W,H0());txt(HI.vidas>0?'VOCÊ CAIU!':'FIM DE JOGO',W/2,160,14,'#e74c3c','center');txt((touch?'TOQUE':'ENTER')+(HI.vidas>0?' PARA TENTAR DE NOVO':' PARA VOLTAR'),W/2,210,6,ID.osso,'center',1)}}
 function armaIcon(k,x,y){if(k==='chinelo'){px('#2e86de',x-8,y-3,16,7);px('#fff',x-1,y-3,2,7)}
