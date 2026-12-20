@@ -290,6 +290,11 @@ function passoTut(){const T=TUT,ps=PASSOS[T.i];if(!ps)return;
  timer=99;P.hp=Math.max(P.hp,40);if(!ps.final)C.hp=Math.max(C.hp,35);
  if(T.bom>0){if(--T.bom===0){T.i++;for(const k of['golpe','defendeu','esp'])T[k]=0}return}
  if(ps.ok(T)){T.bom=50;SOM.bip();fala(T.i===PASSOS.length-2?'Boa! Agora derrube ele!':'Boa!')}}
+/* Pingu virou pinguim: só fala na língua de pinguim */
+const NOOT=['Noot noot!','Noot noot noot!','Nug nug!','Ngah!','Nyuk nyuk!','Noooot!','Ngh ngh ngh!','Neh neh neh!'];
+const noot=()=>NOOT[(Math.random()*NOOT.length)|0];
+function falaPinguim(f){if(!f||!f.pinguim)return;const s=noot();pop(f.x,f.y-150,s.toUpperCase(),'#4af');
+ if(mudo)return;try{const u=new SpeechSynthesisUtterance(s);u.lang='pt-BR';u.rate=1.4;u.pitch=2;speechSynthesis.cancel();speechSynthesis.speak(u);vozAte=performance.now()+900}catch(e){}}
 let trans=null,intro=null,winQ=null;
 /* frase de comemoração: só quando a PARTIDA termina (2 rounds), não a cada round */
 const VITORIA={
@@ -372,7 +377,7 @@ function special(f){
  const c=f.ch,o=other(f);if(TUT&&mode==='tut'&&f===P)TUT.esp=1;
  f.charge=0;f.cd=CD;f.st='special';f.t=28;f.done=0;
  switch(f.pinguim||f.guerreiro?'dash':c.sp){
-  case 'dash':f.dash=20;break;
+  case 'dash':f.dash=20;falaPinguim(f);break;
   case 'headbutt':f.wind=10;f.hb=1;f.t=30;break;
   case 'pounce':f.vy=-8.5;f.air={dmg:15,vx:6.5,s:'NHAC!'};f.t=60;break;
   case 'dunk':f.vy=-12.5;f.air={dmg:16,vx:Math.min(6,Math.abs(o.x-f.x)/45),s:'DUNK!'};f.t=60;break;
@@ -462,6 +467,7 @@ function hits(a,b){
  if(Math.abs(b.x-a.x)<corpo(a)+corpo(b)+(m.r-26)*ZS*a.ch.reach*(a.guerreiro?1.35:1)&&Math.abs(b.y-a.y)<80&&Math.sign(b.x-a.x)===a.face){a.done=1;if(a.st==='sweep')b.varre=1;dmg(b,m.dmg*pw(a),a,a.st==='punch');b.varre=0}
 }
 function dmg(b,d,a,leve,sx){
+ if(b.pinguim&&Math.random()<.35)falaPinguim(b);else if(a&&a.pinguim&&Math.random()<.25)falaPinguim(a);
  if(TUT&&mode==='tut'&&a===P)TUT.golpe=P.st==='air'||P.y<FLOOR-10?'air':P.st;
  if(b.st==='fake'){contra(b,a);return}
  if(b.pinguim)d*=.65;if(b.guerreiro)d*=.8; /* escudo do guerreiro segura o tranco */
@@ -640,7 +646,7 @@ function update(){
     if(q.vida&&q.age>q.vida)q.dead=1;
     if(walls.some(w=>w.o!==q.o&&Math.abs(q.x-w.x)<16&&q.y>FLOOR-100)){q.dead=1;fx.push({x:q.x,y:q.y,t:10,k:'hit'})}
     const t=other(q.o),alto=t.st==='crouch'&&q.y<t.y-58&&!q.big,hb=q.big?40:30;
-    if(!q.dead&&!t.dive&&!alto&&Math.abs(q.x-t.x)<hb&&Math.abs(q.y-(t.y-50*t.ch.sy*ZS))<75){q.dead=1;dmg(t,(q.dmg||11)*pw(q.o),q.o,0,q.x);if(q.pt==='tijolo'&&!q.o.pinguim&&++q.o.baq>=3){q.o.pinguim=1;q.o.hp=Math.min(100,q.o.hp+15);pop(q.o.x,q.o.y-130,'VIROU PINGUIM!','#4af');shake=10}}});
+    if(!q.dead&&!t.dive&&!alto&&Math.abs(q.x-t.x)<hb&&Math.abs(q.y-(t.y-50*t.ch.sy*ZS))<75){q.dead=1;dmg(t,(q.dmg||11)*pw(q.o),q.o,0,q.x);if(q.pt==='tijolo'&&!q.o.pinguim&&++q.o.baq>=3){q.o.pinguim=1;q.o.hp=Math.min(100,q.o.hp+15);pop(q.o.x,q.o.y-130,'VIROU PINGUIM!','#4af');shake=10;setTimeout(()=>falaPinguim(q.o),500)}}});
    projs=projs.filter(q=>!q.dead&&q.x>-30&&q.x<W+30);
    fx.forEach(w=>w.t--);fx=fx.filter(w=>w.t>0);
    if(tick%60===0&&timer>0)timer--;
@@ -652,7 +658,7 @@ function update(){
  }else if(scene==='ko'){
   msgT--;if(msgT<=0&&!koShown){koShown=1;if(koWin){koWin.force='win';koWin.st='idle';koWin.y=FLOOR;koWin.air=null;koWin.dive=0}say(koWin?(mode==='vs'?(koWin===P?'P1':'P2')+' · '+koWin.ch.nome+' VENCE':koWin===P?'VOCÊ VENCEU':koWin.ch.nome+' VENCE'):'EMPATE',100);if(koWin&&koWin.hp>=100)fx.push({k:'txt',x:W/2,y:220,s:'PERFECT',col:'#D9622B',t:90});
    if(mode==='tut'&&koWin===P)koWin.wins=2;
-   if(koWin&&koWin.wins>=2){winQ={f:koWin,s:fraseVit(koWin.ch)};msgT=190;setTimeout(()=>fala(winQ&&winQ.s),900)}else winQ=null}
+   if(koWin&&koWin.wins>=2){winQ={f:koWin,s:koWin.pinguim?noot()+' '+noot():fraseVit(koWin.ch)};msgT=190;setTimeout(()=>{if(!winQ)return;if(winQ.f.pinguim){try{const u=new SpeechSynthesisUtterance(winQ.s);u.rate=1.4;u.pitch=2;if(!mudo){speechSynthesis.cancel();speechSynthesis.speak(u)}vozAte=performance.now()+1600}catch(e){}}else fala(winQ.s)},900)}else winQ=null}
   else if(msgT<=0&&!falando()){ /* espera a frase terminar */if(P.wins>=2||C.wins>=2){
     if(mode==='tut'){TUT=null;scene='title';mode=null;zera();montaPads();fala('Tutorial concluído!')}
     else if(mode==='torre'&&P.wins>=2){torreScore=P.score;andar++;torreAnim=0;scene=andar>=ANDARES?'end':'torre'}
