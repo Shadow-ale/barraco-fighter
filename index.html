@@ -103,7 +103,9 @@ const KM_V={w:[1,'up'],a:[1,'left'],s:[1,'down'],d:[1,'right'],f:[1,'punch'],g:[
 const K={},K2={},KB1={},KB2={},PH1={},PH2={};let mode=null,cel=false; // mode: 'torre' | 'vs' · cel: versus com celulares
 const BITS=['left','right','up','down','punch','kick','special','ok'];
 // a cada quadro: botão apertado no teclado/toque OU no celular daquele jogador
-function junta(){for(const b of BITS){K[b]=(KB1[b]||PH1[b])?1:0;K2[b]=(KB2[b]||PH2[b])?1:0}}
+const PULSO={1:{},2:{}}; /* segura por alguns quadros um toque que chegou e saiu entre dois quadros */
+function pulsa(){[[1,PH1],[2,PH2]].forEach(([p,o])=>BITS.forEach(b=>{if(o[b])PULSO[p][b]=4}))}
+function junta(){for(const b of BITS){const a=PULSO[1][b]>0,c=PULSO[2][b]>0;K[b]=(KB1[b]||PH1[b]||a)?1:0;K2[b]=(KB2[b]||PH2[b]||c)?1:0;if(a)PULSO[1][b]--;if(c)PULSO[2][b]--}}
 const mapa=()=>mode==='vs'?KM_V:KM_T;
 addEventListener('keydown',e=>{const m=mapa()[e.key.toLowerCase()];if(m){(m[0]===1?KB1:KB2)[m[1]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const m=mapa()[e.key.toLowerCase()];if(m)(m[0]===1?KB1:KB2)[m[1]]=0});
@@ -1097,7 +1099,7 @@ function abreSala(){fechaSala();salaCod=Math.random().toString(36).slice(2,8);sa
  function aplica(){if(SALA!==S)return;lePeers(S.st)}}
 function fechaSala(){if(SALA){try{SALA.peer.destroy()}catch(e){}SALA=null}CEL[1]=CEL[2]=null;for(const o of[PH1,PH2])for(const k in o)o[k]=0}
 function lePeers(st){const novo={1:st[1],2:st[2]};CEL[1]=novo[1];CEL[2]=novo[2];
- [[PH1,novo[1]],[PH2,novo[2]]].forEach(([o,c])=>BITS.forEach((b,i)=>o[b]=c&&c.ready&&(c.k>>i)&1?1:0))}
+ [[PH1,novo[1]],[PH2,novo[2]]].forEach(([o,c])=>BITS.forEach((b,i)=>o[b]=c&&c.ready&&(c.k>>i)&1?1:0));pulsa()}
 function qr(txtq){if(QRC[txtq])return QRC[txtq];if(typeof qrcode!=='function')return null;
  const q=qrcode(0,'M');q.addData(txtq);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=n+8;const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,n+8,n+8);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k+4,r+4,1,1);return QRC[txtq]=c}
@@ -1232,29 +1234,40 @@ function controle(){
  #grid button.on{border-color:${cor};box-shadow:0 0 0 2px ${cor}}#grid canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
  #grid span{position:absolute;left:0;right:0;bottom:0;background:#000b;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
  .big{width:100%;min-height:58px;border:0;border-radius:12px;background:${cor};color:#111;font:inherit;font-size:26px}
- /* gamepad: barra de cima com escolha + trocar, direcional à esquerda, golpes à direita */
- #pad2{flex:1;display:none;flex-direction:column;gap:14px;min-height:0;touch-action:none}
- #topo{display:flex;align-items:center;gap:10px;background:#0006;border-radius:12px;padding:8px 10px}
- #topo canvas{width:54px;height:54px;image-rendering:pixelated;border-radius:8px;background:#1a120e}
- #topo b{flex:1;font-weight:400;font-size:26px}#topo small{display:block;font-size:14px;color:#8a857b}
- .sm{border:2px solid #EDE8DD;background:transparent;color:#EDE8DD;font:inherit;font-size:17px;border-radius:10px;padding:8px 12px}
- #ctl{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
- .cruz{display:grid;grid-template-columns:repeat(3,min(15vw,66px));grid-template-rows:repeat(3,min(15vw,66px));gap:5px}
- .k{border:2px solid #EDE8DD;background:#1b1b1b;color:#EDE8DD;border-radius:14px;font:inherit;font-size:24px;touch-action:none;padding:0}
- .k.on{background:#EDE8DD;color:#111}
- .ab{display:grid;grid-template-columns:repeat(2,min(18vw,76px));grid-auto-rows:min(18vw,76px);gap:8px}.ab .k{border-radius:50%;font-size:18px}
- .ab .sp{background:${cor};border-color:${cor};color:#111;font-size:30px}
- #okb{width:100%;min-height:52px;font-size:22px}
+ /* gamepad estilo joystick: celular DEITADO. analógico à esquerda, botões em arco à direita, START no meio */
+ #pad2{position:fixed;inset:0;display:none;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 120%,#3a1a0c,#111 70%)}
+ #topo{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#0008;border-radius:30px;padding:5px 6px 5px 5px;z-index:2}
+ #topo canvas{width:38px;height:38px;image-rendering:pixelated;border-radius:50%;background:#1a120e}
+ #topo b{font-weight:400;font-size:20px;line-height:1;white-space:nowrap}#topo small{display:block;font-size:11px;color:#8a857b}
+ .sm{border:2px solid #EDE8DD;background:transparent;color:#EDE8DD;font:inherit;font-size:15px;border-radius:20px;padding:6px 10px}
+ #est2{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));font-size:15px;color:${cor}}
+ #stick{position:absolute;left:calc(6vw + env(safe-area-inset-left));top:50%;transform:translateY(-38%);width:min(56vh,40vw);height:min(56vh,40vw);max-width:300px;max-height:300px;border-radius:50%;
+  background:radial-gradient(circle,#2a2a2a 0 55%,#1a1a1a 56%);border:3px solid #EDE8DD44;touch-action:none}
+ #stick::before{content:'';position:absolute;inset:12%;border-radius:50%;border:2px dashed #EDE8DD22}
+ #nub{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bdb7ab 60%,#7d786f);box-shadow:0 6px 14px #000a;pointer-events:none;transition:transform .06s}
+ .seta{position:absolute;color:#EDE8DD55;font-size:18px;pointer-events:none}
+ #btns{position:absolute;right:calc(5vw + env(safe-area-inset-right));top:50%;transform:translateY(-36%);width:min(50vh,40vw);height:min(50vh,40vw);max-width:300px;max-height:300px}
+ .k{position:absolute;border:3px solid #EDE8DD;background:#1b1b1b;color:#EDE8DD;border-radius:50%;font:inherit;font-size:clamp(15px,4.2vh,22px);touch-action:none;padding:0;width:40%;height:40%;box-shadow:0 5px 0 #000}
+ .k.on{background:#EDE8DD;color:#111;transform:translateY(3px);box-shadow:0 2px 0 #000}
+ .k.soco{left:0;bottom:8%}.k.chute{left:30%;top:0}.k.sp{right:0;bottom:22%;background:${cor};border-color:${cor};color:#111;font-size:clamp(24px,7vh,38px)}
+ #okb{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;height:auto;border-radius:24px;padding:10px 26px;font-size:20px;background:#EDE8DD;color:#111;border:0;box-shadow:0 4px 0 #000}
+ #okb.on{transform:translate(-50%,3px);box-shadow:0 1px 0 #000}
+ #gira{display:none;position:absolute;inset:0;z-index:5;background:#111e;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:30px;padding:20px}
+ #gira i{font-style:normal;font-size:64px;display:inline-block;animation:gira 1.6s ease-in-out infinite}
+ @keyframes gira{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+ @media (orientation:portrait){#gira{display:flex}}
  @media (orientation:landscape){#grid{grid-auto-rows:calc((62vw - 80px)/6)}#pick{flex-direction:row}#prev{height:auto;width:38%;flex-direction:column;justify-content:center}#prev canvas{width:100%;height:55%}#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}`;
  document.head.appendChild(st);
  const d=document.createElement('div');d.id='ct';
  d.innerHTML=`<h1>JOGADOR ${p}<span id="est">CONECTANDO...</span></h1><div id="aviso"></div>
  <div id="pick"><div id="prev"><canvas id="pv" width="160" height="220"></canvas><div><div id="nome"></div><div id="sp"></div></div></div>
  <div id="grid"></div><button class="big" id="ok">ESCOLHER EM SEGREDO</button></div>
- <div id="pad2"><div id="topo"><canvas id="mini" width="64" height="64"></canvas><b><small>VOCÊ É</small><span id="quem"></span></b><button class="sm" id="troca">TROCAR</button></div>
- <div id="ctl"><div class="cruz"><i></i><button class="k" data-k="up">▲&#xFE0E;</button><i></i><button class="k" data-k="left">◀&#xFE0E;</button><i></i><button class="k" data-k="right">▶&#xFE0E;</button><i></i><button class="k" data-k="down">▼&#xFE0E;</button><i></i></div>
- <div class="ab"><button class="k" data-k="punch">SOCO</button><button class="k" data-k="kick">CHUTE</button><button class="k sp" data-k="special" style="grid-column:span 2;justify-self:center;width:min(18vw,76px)">★&#xFE0E;</button></div></div>
- <button class="k" id="okb" data-k="ok">OK · CONFIRMAR</button></div>`;
+ <div id="pad2"><span id="est2">● AO VIVO</span>
+ <div id="topo"><canvas id="mini" width="64" height="64"></canvas><b><small>VOCÊ É</small><span id="quem"></span></b><button class="sm" id="troca">TROCAR</button></div>
+ <div id="stick"><span class="seta" style="left:50%;top:4%;transform:translateX(-50%)">▲&#xFE0E;</span><span class="seta" style="left:50%;bottom:4%;transform:translateX(-50%)">▼&#xFE0E;</span><span class="seta" style="left:5%;top:50%;transform:translateY(-50%)">◀&#xFE0E;</span><span class="seta" style="right:5%;top:50%;transform:translateY(-50%)">▶&#xFE0E;</span><div id="nub"></div></div>
+ <div id="btns"><button class="k soco" data-k="punch">SOCO</button><button class="k chute" data-k="kick">CHUTE</button><button class="k sp" data-k="special">★&#xFE0E;</button></div>
+ <button class="k" id="okb" data-k="ok">START · OK</button>
+ <div id="gira"><i>📱&#xFE0E;</i>GIRE O CELULAR<br><small style="font-size:17px;color:#8a857b">O CONTROLE FUNCIONA DEITADO, COMO UM JOYSTICK</small></div></div></div>`;
  document.body.appendChild(d);
  const $=i=>document.getElementById(i);let escolha=0,pronto=false,bits=0,R=null;
  let ult={};const envia=o=>{ult=Object.assign({pick:escolha,ready:pronto,k:0},ult,o);if(R&&R.open)try{R.send(Object.assign({p},ult))}catch(e){}};
@@ -1266,13 +1279,21 @@ function controle(){
   if(!c){$('nome').textContent='ALEATÓRIO';$('sp').textContent='SORTEIA NA HORA';return}
   $('nome').textContent=c.nome;$('sp').textContent=c.spNome;const key=KEY[c.nome],nm=imgOk(key+'_win')?key+'_win':key+'_idle';
   if(imgOk(nm)){const m=SMETA[nm],sc=Math.min(210/m.h,150/m.w);x.drawImage(SPR[nm],80-m.w*sc/2,215-m.h*sc,m.w*sc,m.h*sc)}}
- $('ok').onclick=()=>{pronto=true;envia({pick:escolha,ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='flex';
+ $('ok').onclick=()=>{pronto=true;try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){};envia({pick:escolha,ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='block';d.querySelector('h1').style.display='none';
   $('quem').textContent=escolha<N?ROSTER[escolha].nome:'ALEATÓRIO';const mc=$('mini').getContext('2d');mc.clearRect(0,0,64,64);const r=escolha<N&&rosto(ROSTER[escolha]);if(r)mc.drawImage(r,0,0)};
- $('troca').onclick=()=>{pronto=false;bits=0;envia({ready:false,k:0});$('pick').style.display='flex';$('pad2').style.display='none'};
+ $('troca').onclick=()=>{pronto=false;bits=0;envia({ready:false,k:0});$('pick').style.display='flex';$('pad2').style.display='none';d.querySelector('h1').style.display='flex';try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}};
  d.querySelectorAll('.k[data-k]').forEach(b=>{const i=BITS.indexOf(b.dataset.k);
   const on=e=>{e.preventDefault();bits|=1<<i;b.classList.add('on');envia({k:bits});if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}},
    off=e=>{e.preventDefault();bits&=~(1<<i);b.classList.remove('on');envia({k:bits})};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+ (function(){const sk=$('stick'),nub=$('nub'),DIR=['left','right','up','down'].map(k=>BITS.indexOf(k));let pid=null;
+  const aplica=(dx,dy)=>{let m=0;const z=.32;if(dx<-z)m|=1<<DIR[0];if(dx>z)m|=1<<DIR[1];if(dy<-z-.1)m|=1<<DIR[2];if(dy>z)m|=1<<DIR[3];
+   const nb=(bits&~DIR.reduce((a,i)=>a|1<<i,0))|m;if(nb!==bits){if((nb&~bits)&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}bits=nb;envia({k:bits})}};
+  const move=e=>{if(e.pointerId!==pid)return;e.preventDefault();const r=sk.getBoundingClientRect(),R2=r.width/2;let dx=(e.clientX-r.left-R2)/R2,dy=(e.clientY-r.top-R2)/R2;
+   const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}nub.style.transform=`translate(${dx*R2*.55}px,${dy*R2*.55}px)`;aplica(dx,dy)};
+  const solta=e=>{if(e.pointerId!==pid)return;pid=null;nub.style.transform='';aplica(0,0)};
+  sk.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{sk.setPointerCapture(pid)}catch(_){}move(e)});
+  sk.addEventListener('pointermove',move);sk.addEventListener('pointerup',solta);sk.addEventListener('pointercancel',solta)})();
  // espera os sprites para montar os rostos
  let tent=0;(function espera(){if((ROSTER.every(c=>imgOk(KEY[c.nome]+'_idle')))||++tent>40){desenhaGrade();previa()}else setTimeout(espera,150)})();
  const falha=()=>{$('est').textContent='SEM CONEXÃO';$('est').className='erro';const a=$('aviso');a.style.display='block';
