@@ -169,7 +169,7 @@ function junta(){const menu=scene!=='fight';
   const m=(o,pu,q)=>{const v=x=>o[x]||pu[x]>0;if(!menu)return v(q);if(q==='ok')return v('ok')||v('special');if(q==='kick')return v('punch');if(q==='punch'||q==='special')return 0;return v(q)};
   K[b]=(KB1[b]||m(PH1,PULSO[1],b))?1:0;K2[b]=(KB2[b]||m(PH2,PULSO[2],b))?1:0;if(a)PULSO[1][b]--;if(c)PULSO[2][b]--}}
 const mapa=()=>mode==='vs'?KM_V:KM_T;
-addEventListener('keydown',e=>{if(capt)return;const m=mapa()[e.key.toLowerCase()];if(m){(m[0]===1?KB1:KB2)[m[1]]=1;e.preventDefault()}});
+addEventListener('keydown',e=>{if(capt)return;if(e.key==='Escape'&&mode==='tut'){TUT=null;scene='title';mode=null;zera();montaPads();return}const m=mapa()[e.key.toLowerCase()];if(m){(m[0]===1?KB1:KB2)[m[1]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const m=mapa()[e.key.toLowerCase()];if(m)(m[0]===1?KB1:KB2)[m[1]]=0});
 const zera=()=>{for(const o of[K,K2,KB1,KB2,PH1,PH2])for(const k in o)o[k]=0};
 // pads de toque: P1 sempre; P2 só aparece no Versus
@@ -196,7 +196,7 @@ function montaPads(){
   sk.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{sk.setPointerCapture(pid)}catch(_){}mv(e)});sk.addEventListener('pointermove',mv);sk.addEventListener('pointerup',up);sk.addEventListener('pointercancel',up);
   document.getElementById('modo').textContent='ANALÓGICO MOVE · ★ CONFIRMA · SOCO VOLTA · SEGURE PRA TRÁS PRA DEFENDER';
   return}
- for(const p of mode==='vs'?[1,2]:[1]){const t=(TECLAS[mode||'torre'][p]);
+ for(const p of mode==='vs'?[1,2]:[1]){const t=(TECLAS[mode==='vs'?'vs':'torre'][p]);
   const d=document.createElement('div');d.className='pad';
   d.innerHTML=(mode==='vs'?'<h4>JOGADOR '+p+'</h4>':'')+'<div id="pad" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="grp">'+
    BOT.map(([k,s,l])=>'<div class="bx"><button class="b" data-k="'+k+'" data-p="'+p+'">'+s+'<kbd>'+t[k]+'</kbd></button><span class="lb">'+l+'</span></div>').join('')+
@@ -266,6 +266,30 @@ const FRASES={
  'PINGU':['A capa é só pra dar estilo.','Noite boa pra fazer justiça na rep.'],
  'PELADO':['Nem roupa eu precisei.','Cuidado com o vaso, hein.']};
 const frase=c=>{const l=FRASES[c.nome]||['Bora!','Vem!'];return l[(Math.random()*l.length)|0]};
+/* ===== TUTORIAL: luta guiada contra um boneco que não revida ===== */
+let TUT=null;
+const NB=b=>touch?({up:'▲',down:'▼',left:'◀',right:'▶',punch:'SOCO',kick:'CHUTE',special:'★'}[b]):tec(b);
+const PASSOS=[
+ {t:()=>'ANDE: '+NB('left')+' e '+NB('right'),ok:T=>T.esq&&T.dir},
+ {t:()=>'PULE: '+NB('up'),ok:T=>P.y<FLOOR-30},
+ {t:()=>'AGACHE: segure '+NB('down'),ok:T=>T.agacha>25},
+ {t:()=>'SOCO: '+NB('punch')+' perto dele',ok:T=>T.golpe==='punch'},
+ {t:()=>'CHUTE: '+NB('kick')+' (mais forte e mais longe)',ok:T=>T.golpe==='kick'},
+ {t:()=>'RASTEIRA: segure '+NB('down')+' + '+NB('kick'),ok:T=>T.golpe==='sweep'},
+ {t:()=>'GOLPE NO AR: pule e aperte '+NB('kick'),ok:T=>T.golpe==='air'},
+ {t:()=>'DEFESA: ele vai atacar, segure PARA TRÁS',ok:T=>T.defendeu,ataca:1},
+ {t:()=>'AGARRÃO: '+NB('punch')+' + '+NB('kick')+' juntos, colado nele',ok:T=>C.st==='held'},
+ {t:()=>'ESPECIAL: segure '+NB('special')+' até a barra encher',ok:T=>T.esp},
+ {t:()=>'AGORA DERRUBE ELE!',ok:T=>0,final:1}];
+function comecaTut(){mode='tut';cel=false;zera();prev={};prev2={};montaPads();mine=0;
+ cpuPick=ROSTER.findIndex(c=>c.nome==='GIGA');stage=0;
+ P=mk(ROSTER[mine],170,1,0);C=mk(ROSTER[cpuPick],470,-1,1);C.lv=0;round=1;newRound();intro=null;maria=null;
+ TUT={i:0,bom:0};fala('Tutorial. Vamos aprender a lutar!')}
+function passoTut(){const T=TUT,ps=PASSOS[T.i];if(!ps)return;
+ if(K.left)T.esq=1;if(K.right)T.dir=1;T.agacha=P.st==='crouch'?(T.agacha||0)+1:0;
+ timer=99;P.hp=Math.max(P.hp,40);if(!ps.final)C.hp=Math.max(C.hp,35);
+ if(T.bom>0){if(--T.bom===0){T.i++;for(const k of['golpe','defendeu','esp'])T[k]=0}return}
+ if(ps.ok(T)){T.bom=50;SOM.bip();fala(T.i===PASSOS.length-2?'Boa! Agora derrube ele!':'Boa!')}}
 let trans=null,intro=null,winQ=null;
 /* frase de comemoração: só quando a PARTIDA termina (2 rounds), não a cada round */
 const VITORIA={
@@ -345,7 +369,7 @@ const PJ={
 function fire(f,pt){const p=PJ[pt],c=f.ch;
  projs.push({...p,pt,o:f,r:0,age:0,x:f.x+f.face*30,y:p.chao?FLOOR-12:f.y-70*c.sy*ZS,vx:f.face*p.vx,vy:p.vy||0,g:p.g||0})}
 function special(f){
- const c=f.ch,o=other(f);
+ const c=f.ch,o=other(f);if(TUT&&mode==='tut'&&f===P)TUT.esp=1;
  f.charge=0;f.cd=CD;f.st='special';f.t=28;f.done=0;
  switch(f.pinguim||f.guerreiro?'dash':c.sp){
   case 'dash':f.dash=20;break;
@@ -428,7 +452,7 @@ function hits(a,b){
  if(a.st==='special'){
   if(!(a.dash>0||a.air))return;
   if(b.st==='crouch'&&a.hb)return;
-  if(Math.abs(b.x-a.x)<(a.air&&!a.air.vx?corpo(a)+corpo(b)+10:corpo(a)+corpo(b)+20*ZS)&&Math.abs(b.y-a.y)<110&&(a.air||Math.sign(b.x-a.x)===a.face)){
+  if(Math.abs(b.x-a.x)<(a.air&&!a.air.vx?corpo(a)+corpo(b)+10:corpo(a)+corpo(b)+(a.pinguim?40:20)*ZS)&&Math.abs(b.y-a.y)<(a.pinguim?140:110)&&(a.air||Math.sign(b.x-a.x)===a.face)){
    a.done=1;dmg(b,(a.air?a.air.dmg:a.hb?16:14)*pw(a),a);if(a.air)pop(b.x,b.y-110,a.air.s);
    if(a.air&&a.ch.sp==='pounce'&&!a.guerreiro&&++a.baq>=3&&b.hp>0)trans={f:a,t:0}}
   return}
@@ -438,13 +462,14 @@ function hits(a,b){
  if(Math.abs(b.x-a.x)<corpo(a)+corpo(b)+(m.r-26)*ZS*a.ch.reach*(a.guerreiro?1.35:1)&&Math.abs(b.y-a.y)<80&&Math.sign(b.x-a.x)===a.face){a.done=1;if(a.st==='sweep')b.varre=1;dmg(b,m.dmg*pw(a),a,a.st==='punch');b.varre=0}
 }
 function dmg(b,d,a,leve,sx){
+ if(TUT&&mode==='tut'&&a===P)TUT.golpe=P.st==='air'||P.y<FLOOR-10?'air':P.st;
  if(b.st==='fake'){contra(b,a);return}
  if(b.pinguim)d*=.65;if(b.guerreiro)d*=.8; /* escudo do guerreiro segura o tranco */
  if(b.boss)d*=.8; // chefão da torre aguenta mais
  // defesa: só vale para golpe que vem pela frente
  const de=sx===undefined?a.x:sx;
  if(b.blk&&b.dive<=0&&!(a.air&&a.ch.sp==='dive')&&!(b.varre&&b.st!=='crouch')&&Math.sign(de-b.x)===b.face){ // rasteira só se defende agachado // bundada vem de cima: não dá pra defender
-  b.hp=Math.max(1,b.hp-d*.15);b.st='block';b.t=8;b.hit=5;a.score+=Math.round(d*15);pausa=Math.max(pausa,3);b.trem=4;SOM.defesa();
+  if(TUT&&mode==='tut'&&b===P)TUT.defendeu=1;b.hp=Math.max(1,b.hp-d*.15);b.st='block';b.t=8;b.hit=5;a.score+=Math.round(d*15);pausa=Math.max(pausa,3);b.trem=4;SOM.defesa();
   fx.push({x:b.x+b.face*26,y:b.y-80*b.ch.sy*ZS,t:8,k:'guard'});
   if(Math.random()<.35)pop(b.x,b.y-150*b.ch.sy,'DEFESA!',ID.osso);return}
  b.charge=0;b.hp=Math.max(0,b.hp-d);a.score+=Math.round(d*100);
@@ -534,9 +559,9 @@ function update(){
  tick++;junta();
  if(scene==='title'){if(press('ok')||press('punch')||tap){tap=null;scene='modo'}}
  else if(scene==='modo'){
-  if(press('left')||press('up'))modoSel=(modoSel+2)%3;if(press('right')||press('down'))modoSel=(modoSel+1)%3;
-  const vai=()=>{mode=modoSel?'vs':'torre';cel=modoSel===2;zera();prev={};prev2={};montaPads();scene='select';step=0;sel=0;if(cel)abreSala()};
-  if(tap){const t=tap;tap=null;if(t.y>70&&t.y<320){const i=Math.max(0,Math.min(2,Math.floor((t.x-14)/204)));if(i===modoSel)vai();else modoSel=i}}
+  if(press('down'))modoSel=3;else if(press('up')&&modoSel===3)modoSel=0;else if(press('left'))modoSel=modoSel===3?2:(modoSel+2)%3;else if(press('right'))modoSel=modoSel===3?0:(modoSel+1)%3;
+  const vai=()=>{if(modoSel===3)return comecaTut();mode=modoSel?'vs':'torre';cel=modoSel===2;zera();prev={};prev2={};montaPads();scene='select';step=0;sel=0;if(cel)abreSala()};
+  if(tap){const t=tap;tap=null;if(t.y>=312){if(modoSel===3)vai();else modoSel=3}else if(t.y>70&&t.y<312){const i=Math.max(0,Math.min(2,Math.floor((t.x-14)/204)));if(i===modoSel)vai();else modoSel=i}}
   else if(press('ok')||press('punch'))vai();
  }
  else if(scene==='torre'){torreAnim++;
@@ -593,7 +618,8 @@ function update(){
    const ent=(o,pv)=>{const pu=pressP(o,pv,'punch'),ki=pressP(o,pv,'kick'),gr=(pu&&o.kick)||(ki&&o.punch);
     return{left:o.left,right:o.right,up:o.up,down:o.down,punch:pu&&!gr,kick:ki&&!gr,special:pressP(o,pv,'special'),grab:gr}};
    act(P,ent(K,prev));
-   act(C,mode==='vs'?ent(K2,prev2):ai(C,P));
+   act(C,mode==='vs'?ent(K2,prev2):mode==='tut'&&TUT&&!(PASSOS[TUT.i]&&PASSOS[TUT.i].ataca&&!TUT.bom)?{}:mode==='tut'&&Math.abs(C.x-P.x)>110?{[C.x>P.x?'left':'right']:1}:mode==='tut'?{punch:tick%40===0}:ai(C,P));
+   if(mode==='tut')passoTut();
    for(const f of[P,C])if(!f.dash&&!f.air&&!f.dive&&f.st!=='fake')f.face=other(f).x>f.x?1:-1;
    // corpos não se atravessam, mas ninguém empurra ninguém: quem anda para cima do rival só para
    const bund=f=>f.air&&f.ch.sp==='dive';
@@ -625,9 +651,11 @@ function update(){
   }
  }else if(scene==='ko'){
   msgT--;if(msgT<=0&&!koShown){koShown=1;if(koWin){koWin.force='win';koWin.st='idle';koWin.y=FLOOR;koWin.air=null;koWin.dive=0}say(koWin?(mode==='vs'?(koWin===P?'P1':'P2')+' · '+koWin.ch.nome+' VENCE':koWin===P?'VOCÊ VENCEU':koWin.ch.nome+' VENCE'):'EMPATE',100);if(koWin&&koWin.hp>=100)fx.push({k:'txt',x:W/2,y:220,s:'PERFECT',col:'#D9622B',t:90});
+   if(mode==='tut'&&koWin===P)koWin.wins=2;
    if(koWin&&koWin.wins>=2){winQ={f:koWin,s:fraseVit(koWin.ch)};msgT=190;setTimeout(()=>fala(winQ&&winQ.s),900)}else winQ=null}
   else if(msgT<=0&&!falando()){ /* espera a frase terminar */if(P.wins>=2||C.wins>=2){
-    if(mode==='torre'&&P.wins>=2){torreScore=P.score;andar++;torreAnim=0;scene=andar>=ANDARES?'end':'torre'}
+    if(mode==='tut'){TUT=null;scene='title';mode=null;zera();montaPads();fala('Tutorial concluído!')}
+    else if(mode==='torre'&&P.wins>=2){torreScore=P.score;andar++;torreAnim=0;scene=andar>=ANDARES?'end':'torre'}
     else scene='end'}else{round++;newRound()}}
  }else if(scene==='end'){
   const perdeuTorre=mode==='torre'&&C.wins>=2;
@@ -931,6 +959,7 @@ function sprImg(f){
  // fantasia de pinguim: pinguim_soco, pinguim_chute... (cai na pose base se faltar alguma)
  let name=key==='jorge'?'jorge':f.pinguim&&ps!=='win'&&ps!=='ko'?(ps==='idle'?'pinguim':'pinguim_'+ps):key+'_'+(ps==='jump'?'idle':ps);
  let gira=0; // poses do pinguim que ainda não existem: inclina a pose base
+ if(f.pinguim&&name.startsWith('pinguim')&&!imgOk(name)){const al={pinguim_kwind:'pinguim_kick',pinguim_sweep:'pinguim_kick',pinguim_air:'pinguim_kick',pinguim_pwind:'pinguim_punch',pinguim_grab:'pinguim_punch',pinguim_walk:'pinguim'}[name];if(al&&imgOk(al))name=al}
  if(f.pinguim&&name.startsWith('pinguim')&&!imgOk(name)){gira={pinguim_jump:-.25,pinguim_hurt:-.35,pinguim_special:1.35}[name]||0;name='pinguim'}
  const base=key==='jorge'?'jorge':key+'_idle';
  let nm=name,deita=0,baixa=0;
@@ -1310,7 +1339,9 @@ function modoTela(){
   g.restore();
   txt(o[0],x+w/2,y+176,on?14:12,on?ID.telha:ID.osso,'center',1);
   txt(o[1],x+w/2,y+196,5.2,ID.osso,'center',1);txt(o[2],x+w/2,y+214,5,ID.cinza,'center',1);txt(o[3],x+w/2,y+230,5,ID.cinza,'center',1)});
- txt(touch?'TOQUE 2X PARA ESCOLHER':'◀ ▶  +  ENTER',W/2,336,6,ID.cinza,'center',1);
+ {const on=modoSel===3;px(on?ID.telha:'#3a2a20',120,312,400,30);px(on?'#2a140a':'#160f0b',122,314,396,26);
+ txt('🎓 TUTORIAL · APRENDA A JOGAR',W/2,333,on?8:7,on?ID.telha:ID.osso,'center',1)}
+ txt(touch?'TOQUE 2X PARA ESCOLHER':'◀ ▶ ▼  +  ENTER',W/2,354,5,ID.cinza,'center',1);
 }
 // torre: andares empilhados, o atual em destaque
 function torreTela(){
@@ -1364,6 +1395,11 @@ function draw(){
  if(maria&&!intro)drawMaria(maria);
  g.restore();
  drawIntro();
+ if(mode==='tut'&&TUT&&scene==='fight'){const ps=PASSOS[TUT.i];if(ps){
+  px('#000c',90,96,460,50);px(TUT.bom?'#2ecc71':ID.telha,90,96,460,3);
+  txt('TUTORIAL '+Math.min(TUT.i+1,PASSOS.length)+'/'+PASSOS.length,W/2,112,5,ID.cinza,'center',1);
+  txt(TUT.bom?'BOA!':ps.t(),W/2,136,TUT.bom?11:7.5,TUT.bom?'#2ecc71':ID.osso,'center',1);
+  if(!TUT.bom)txt(touch?'':'[ESC] sair',540,140,4,ID.cinza,'right',1)}}
  if(trans)drawTrans();
  if(scene==='ko'&&winQ&&koShown)bolha(winQ.f,winQ.s,winQ.f===P?ID.telha:'#3fa9f5'); /* comemoração do campeão */
  if(scene==='end')return finalScreen();
