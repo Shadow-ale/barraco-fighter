@@ -1098,7 +1098,7 @@ function abreSala(){fechaSala();salaCod=Math.random().toString(36).slice(2,8);sa
  pr.on('disconnected',()=>{try{pr.reconnect()}catch(e){}});
  pr.on('connection',c=>{c.on('data',d=>{if(SALA!==S||!d||(d.p!==1&&d.p!==2))return;const p=d.p;
    if(S.con[p]&&S.con[p]!==c){try{S.con[p].close()}catch(e){}}S.con[p]=c;
-   S.st[p]={pick:+d.pick,ready:!!d.ready,k:d.k|0};aplica()});
+   if(d.n){if(c._n&&d.n<c._n)return;c._n=d.n} /* pacote velho fora de ordem: ignora (contagem por conexão) */S.st[p]={pick:+d.pick,ready:!!d.ready,k:d.k|0};aplica()});
   c.on('close',()=>{for(const p of[1,2])if(S.con[p]===c){S.con[p]=null;S.st[p]=null}aplica()})});
  function aplica(){if(SALA!==S)return;lePeers(S.st)}}
 function fechaSala(){if(SALA){try{SALA.peer.destroy()}catch(e){}SALA=null}CEL[1]=CEL[2]=null;for(const o of[PH1,PH2])for(const k in o)o[k]=0}
@@ -1287,7 +1287,7 @@ function controle(){
  <div id="gira"><i>📱&#xFE0E;</i>GIRE O CELULAR<br><small style="font-size:17px;color:#8a857b">O CONTROLE FUNCIONA DEITADO, COMO UM JOYSTICK</small></div></div></div>`;
  document.body.appendChild(d);
  const $=i=>document.getElementById(i);let escolha=0,pronto=false,bits=0,R=null;
- let ult={};const envia=o=>{ult=Object.assign({pick:escolha,ready:pronto,k:0},ult,o);if(R&&R.open)try{R.send(Object.assign({p},ult))}catch(e){}};
+ let ult={},seqN=0;const envia=o=>{ult=Object.assign({pick:escolha,ready:pronto,k:0},ult,o);if(R&&R.open)try{R.send(Object.assign({p,n:++seqN},ult))}catch(e){}};
  function desenhaGrade(){const gr=$('grid');gr.innerHTML='';ROSTER.forEach((c,i)=>{const b=document.createElement('button');if(i===escolha)b.className='on';
    const r=rosto(c),cv2=document.createElement('canvas');cv2.width=cv2.height=64;if(r)cv2.getContext('2d').drawImage(r,0,0);b.appendChild(cv2);
    const sp=document.createElement('span');sp.textContent=c.nome;b.appendChild(sp);b.onclick=()=>{escolha=i;desenhaGrade();previa()};gr.appendChild(b)});
@@ -1317,12 +1317,12 @@ function controle(){
   a.textContent='Não achei a sala. Confira se a tela do jogo ainda está no modo CELULAR e leia o QR de novo.'};
  if(typeof Peer!=='function')return falha();
  const pr=new Peer();let pTry=0;
- const liga=()=>{const c=pr.connect(PEER_PRE+cod,{reliable:true});
+ const liga=()=>{const c=pr.connect(PEER_PRE+cod,{reliable:false,serialization:'json'}); /* sem fila: chega o mais rápido possível */
   c.on('open',()=>{R=c;pTry=0;$('est').textContent='CONECTADO';$('est').className='ok';envia({})});
   c.on('close',()=>{R=null;$('est').textContent='RECONECTANDO...';$('est').className='';if(pTry++<20)setTimeout(liga,1500);else falha()});
   c.on('error',()=>{})};
  pr.on('open',liga);pr.on('error',e=>{if(e&&e.type==='peer-unavailable'){if(pTry++<6)setTimeout(liga,1500);else falha()}});
- setInterval(()=>{if(R&&R.open)envia({})},2000); /* batida de coração */
+ setInterval(()=>{if(R&&R.open)envia({})},120); /* reenvia o estado: se um pacote se perder, o próximo corrige em 0,1 s */
 }
 if(CTRL)controle();
 }
