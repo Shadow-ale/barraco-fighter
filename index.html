@@ -1262,6 +1262,7 @@ function controle(){
  #dica{position:absolute;left:0;right:0;top:calc(60px + env(safe-area-inset-top));text-align:center;font:600 11px/1.35 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:#8a857b;padding:0 30%}
  #okb{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;height:auto;border-radius:24px;padding:10px 26px;font-size:20px;background:#EDE8DD;color:#111;border:0;box-shadow:0 4px 0 #000}
  #okb.on{transform:translate(-50%,3px);box-shadow:0 1px 0 #000}
+ @media (min-width:900px) and (min-height:600px){#stick{max-width:380px;max-height:380px}#btns{max-width:400px;max-height:400px}.k{font-size:26px}#okb{font-size:24px;padding:14px 34px}#dica{font-size:14px}}
  #gira{display:none;position:absolute;inset:0;z-index:5;background:#111e;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:30px;padding:20px}
  #gira i{font-style:normal;font-size:64px;display:inline-block;animation:gira 1.6s ease-in-out infinite}
  @keyframes gira{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -1296,7 +1297,8 @@ function controle(){
   if(!c){$('nome').textContent='ALEATÓRIO';$('sp').textContent='SORTEIA NA HORA';return}
   $('nome').textContent=c.nome;$('sp').textContent=c.spNome;const key=KEY[c.nome],nm=imgOk(key+'_win')?key+'_win':key+'_idle';
   if(imgOk(nm)){const m=SMETA[nm],sc=Math.min(210/m.h,150/m.w);x.drawImage(SPR[nm],80-m.w*sc/2,215-m.h*sc,m.w*sc,m.h*sc)}}
- $('ok').onclick=()=>{pronto=true;try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){};envia({pick:escolha,ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='block';d.querySelector('h1').style.display='none';
+ $('ok').onclick=()=>{pronto=true;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); /* iPad/iPhone: sem tela cheia (no iPad ela bagunça o toque) */
+ if(!ios)try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){};envia({pick:escolha,ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='block';d.querySelector('h1').style.display='none';
   $('quem').textContent=escolha<N?ROSTER[escolha].nome:'ALEATÓRIO';const mc=$('mini').getContext('2d');mc.clearRect(0,0,64,64);const r=escolha<N&&rosto(ROSTER[escolha]);if(r)mc.drawImage(r,0,0)};
  $('troca').onclick=()=>{pronto=false;bits=0;envia({ready:false,k:0});$('pick').style.display='flex';$('pad2').style.display='none';d.querySelector('h1').style.display='flex';try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}};
  d.querySelectorAll('.k[data-k]').forEach(b=>{const i=BITS.indexOf(b.dataset.k);
