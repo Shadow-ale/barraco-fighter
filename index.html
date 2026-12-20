@@ -1266,7 +1266,14 @@ function controle(){
  #gira{display:none;position:absolute;inset:0;z-index:5;background:#111e;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:30px;padding:20px}
  #gira i{font-style:normal;font-size:64px;display:inline-block;animation:gira 1.6s ease-in-out infinite}
  @keyframes gira{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
- @media (orientation:portrait){#gira{display:flex}}
+ /* em pé: mesmo controle, reorganizado (analógico embaixo à esquerda, botões embaixo à direita, START acima) */
+ @media (orientation:portrait){
+  #stick{left:calc(5vw + env(safe-area-inset-left));top:auto;bottom:calc(14vh + env(safe-area-inset-bottom));transform:none;width:46vw;height:46vw;max-width:320px;max-height:320px}
+  #btns{right:calc(3vw + env(safe-area-inset-right));top:auto;bottom:calc(12vh + env(safe-area-inset-bottom));transform:none;width:48vw;height:48vw;max-width:340px;max-height:340px}
+  #okb{bottom:calc(4vh + env(safe-area-inset-bottom))}
+  #dica{top:calc(64px + env(safe-area-inset-top));padding:0 8%;font-size:12px}
+  .k{font-size:14px}.k.sp{font-size:30px}
+  #topo{top:calc(14px + env(safe-area-inset-top))}#est2{top:auto;bottom:calc(4vh + 12px + env(safe-area-inset-bottom))}}
  @media (orientation:landscape){#grid{grid-auto-rows:calc((62vw - 80px)/6)}#pick{flex-direction:row}#prev{height:auto;width:38%;flex-direction:column;justify-content:center}#prev canvas{width:100%;height:55%}#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}`;
  document.head.appendChild(st);
  /* sem zoom nem rolagem no controle: duplo toque e pinça no iPhone desmontavam os botões */
@@ -1285,7 +1292,7 @@ function controle(){
  <div id="btns"><button class="k soco" data-k="punch">SOCO<em>VOLTAR</em></button><button class="k chute" data-k="kick">CHUTE</button><button class="k sp" data-k="special">★&#xFE0E;<em>CONFIRMAR</em></button></div>
  <div id="dica">NOS MENUS: ANALÓGICO ESCOLHE · ★ CONFIRMA · SOCO VOLTA &nbsp;|&nbsp; NA LUTA: SEGURE PRA TRÁS PRA DEFENDER · BAIXO+CHUTE = RASTEIRA · SOCO+CHUTE = AGARRÃO</div>
  <button class="k" id="okb" data-k="ok">START · OK</button>
- <div id="gira"><i>📱&#xFE0E;</i>GIRE O CELULAR<br><small style="font-size:17px;color:#8a857b">O CONTROLE FUNCIONA DEITADO, COMO UM JOYSTICK</small></div></div></div>`;
+ </div></div>`;
  document.body.appendChild(d);
  const $=i=>document.getElementById(i);let escolha=0,pronto=false,bits=0,R=null;
  let ult={},seqN=0;const envia=o=>{ult=Object.assign({pick:escolha,ready:pronto,k:0},ult,o);if(R&&R.open)try{R.send(Object.assign({p,n:++seqN},ult))}catch(e){}};
@@ -1298,7 +1305,7 @@ function controle(){
   $('nome').textContent=c.nome;$('sp').textContent=c.spNome;const key=KEY[c.nome],nm=imgOk(key+'_win')?key+'_win':key+'_idle';
   if(imgOk(nm)){const m=SMETA[nm],sc=Math.min(210/m.h,150/m.w);x.drawImage(SPR[nm],80-m.w*sc/2,215-m.h*sc,m.w*sc,m.h*sc)}}
  $('ok').onclick=()=>{pronto=true;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); /* iPad/iPhone: sem tela cheia (no iPad ela bagunça o toque) */
- if(!ios)try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(_){};envia({pick:escolha,ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='block';d.querySelector('h1').style.display='none';
+ if(!ios)try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>0 /* sem travar orientação: joga em pé ou deitado */).catch(()=>{})}catch(_){};envia({pick:escolha,ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='block';d.querySelector('h1').style.display='none';
   $('quem').textContent=escolha<N?ROSTER[escolha].nome:'ALEATÓRIO';const mc=$('mini').getContext('2d');mc.clearRect(0,0,64,64);const r=escolha<N&&rosto(ROSTER[escolha]);if(r)mc.drawImage(r,0,0)};
  $('troca').onclick=()=>{pronto=false;bits=0;envia({ready:false,k:0});$('pick').style.display='flex';$('pad2').style.display='none';d.querySelector('h1').style.display='flex';try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}};
  d.querySelectorAll('.k[data-k]').forEach(b=>{const i=BITS.indexOf(b.dataset.k);
