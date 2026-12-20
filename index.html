@@ -105,7 +105,11 @@ const BITS=['left','right','up','down','punch','kick','special','ok'];
 // a cada quadro: botão apertado no teclado/toque OU no celular daquele jogador
 const PULSO={1:{},2:{}}; /* segura por alguns quadros um toque que chegou e saiu entre dois quadros */
 function pulsa(){[[1,PH1],[2,PH2]].forEach(([p,o])=>BITS.forEach(b=>{if(o[b])PULSO[p][b]=4}))}
-function junta(){for(const b of BITS){const a=PULSO[1][b]>0,c=PULSO[2][b]>0;K[b]=(KB1[b]||PH1[b]||a)?1:0;K2[b]=(KB2[b]||PH2[b]||c)?1:0;if(a)PULSO[1][b]--;if(c)PULSO[2][b]--}}
+function junta(){const menu=scene!=='fight';
+ for(const b of BITS){const a=PULSO[1][b]>0,c=PULSO[2][b]>0;
+  /* nos menus, o celular vira: ★ = confirmar, SOCO = voltar, CHUTE não faz nada */
+  const m=(o,pu,q)=>{const v=x=>o[x]||pu[x]>0;if(!menu)return v(q);if(q==='ok')return v('ok')||v('special');if(q==='kick')return v('punch');if(q==='punch'||q==='special')return 0;return v(q)};
+  K[b]=(KB1[b]||m(PH1,PULSO[1],b))?1:0;K2[b]=(KB2[b]||m(PH2,PULSO[2],b))?1:0;if(a)PULSO[1][b]--;if(c)PULSO[2][b]--}}
 const mapa=()=>mode==='vs'?KM_V:KM_T;
 addEventListener('keydown',e=>{const m=mapa()[e.key.toLowerCase()];if(m){(m[0]===1?KB1:KB2)[m[1]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const m=mapa()[e.key.toLowerCase()];if(m)(m[0]===1?KB1:KB2)[m[1]]=0});
@@ -1250,6 +1254,9 @@ function controle(){
  .k{position:absolute;border:3px solid #EDE8DD;background:#1b1b1b;color:#EDE8DD;border-radius:50%;font:inherit;font-size:clamp(15px,4.2vh,22px);touch-action:none;padding:0;width:40%;height:40%;box-shadow:0 5px 0 #000}
  .k.on{background:#EDE8DD;color:#111;transform:translateY(3px);box-shadow:0 2px 0 #000}
  .k.soco{left:0;bottom:8%}.k.chute{left:30%;top:0}.k.sp{right:0;bottom:22%;background:${cor};border-color:${cor};color:#111;font-size:clamp(24px,7vh,38px)}
+ .k em{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;font-style:normal;font-size:12px;color:#8a857b;white-space:nowrap;letter-spacing:.06em}
+ .k.on em{color:#8a857b}
+ #dica{position:absolute;left:0;right:0;top:calc(60px + env(safe-area-inset-top));text-align:center;font:600 11px/1.35 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:#8a857b;padding:0 30%}
  #okb{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;height:auto;border-radius:24px;padding:10px 26px;font-size:20px;background:#EDE8DD;color:#111;border:0;box-shadow:0 4px 0 #000}
  #okb.on{transform:translate(-50%,3px);box-shadow:0 1px 0 #000}
  #gira{display:none;position:absolute;inset:0;z-index:5;background:#111e;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:30px;padding:20px}
@@ -1265,7 +1272,8 @@ function controle(){
  <div id="pad2"><span id="est2">● AO VIVO</span>
  <div id="topo"><canvas id="mini" width="64" height="64"></canvas><b><small>VOCÊ É</small><span id="quem"></span></b><button class="sm" id="troca">TROCAR</button></div>
  <div id="stick"><span class="seta" style="left:50%;top:4%;transform:translateX(-50%)">▲&#xFE0E;</span><span class="seta" style="left:50%;bottom:4%;transform:translateX(-50%)">▼&#xFE0E;</span><span class="seta" style="left:5%;top:50%;transform:translateY(-50%)">◀&#xFE0E;</span><span class="seta" style="right:5%;top:50%;transform:translateY(-50%)">▶&#xFE0E;</span><div id="nub"></div></div>
- <div id="btns"><button class="k soco" data-k="punch">SOCO</button><button class="k chute" data-k="kick">CHUTE</button><button class="k sp" data-k="special">★&#xFE0E;</button></div>
+ <div id="btns"><button class="k soco" data-k="punch">SOCO<em>VOLTAR</em></button><button class="k chute" data-k="kick">CHUTE</button><button class="k sp" data-k="special">★&#xFE0E;<em>CONFIRMAR</em></button></div>
+ <div id="dica">NOS MENUS: ANALÓGICO ESCOLHE · ★ CONFIRMA · SOCO VOLTA &nbsp;|&nbsp; NA LUTA: SEGURE PRA TRÁS PRA DEFENDER · BAIXO+CHUTE = RASTEIRA · SOCO+CHUTE = AGARRÃO</div>
  <button class="k" id="okb" data-k="ok">START · OK</button>
  <div id="gira"><i>📱&#xFE0E;</i>GIRE O CELULAR<br><small style="font-size:17px;color:#8a857b">O CONTROLE FUNCIONA DEITADO, COMO UM JOYSTICK</small></div></div></div>`;
  document.body.appendChild(d);
