@@ -1392,7 +1392,7 @@ function updMaria(){const L=LOJA(),n=L.length;
 let CASA=null;
 function drawMaria(){fundoSel();g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,W,360);
  px(ID.preto,0,0,W,44);px(ID.telha,0,44,W,2);txt('LOJINHA DA DONA MARIA',W/2,30,11,ID.osso,'center',1);txt('🪙 '+TOK.t,W-16,30,9,'#f1c40f','right',1);
- if(sprOk('maria')){const m=SMETA.maria,s2=200/m.h;g.drawImage(SPR.maria,6,330-200,m.w*s2,200)}
+ {const k=LM.msg&&LM.msg.includes('LIBERADO')||LM.msg.includes('CHAVE')?'maria_loja2':(tick>>6)%3===1?'maria_loja1':'maria_loja0',k2=sprOk(k)?k:'maria';if(sprOk(k2)){const m=SMETA[k2],s2=220/m.h;g.drawImage(SPR[k2],12,326-220,m.w*s2,220)}}
  txt('SÓ ACEITO TOKEN, MEU FILHO!',16,330,4.6,ID.cinza,'left',1);
  const L=LOJA();
  L.forEach((it,i)=>{const col=i%3,lin=i/3|0,x=168+col*156,y=72+lin*124,on=i===LM.sel,c=it.ch,tem=c&&TOK.comp.includes(c.nome),chave=it.tipo==='casa'&&TOK.chaves.includes(it.casa.k);
@@ -1423,16 +1423,21 @@ function drawSlot(){fundoSel();g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,0,W,36
  const gx=90,gy=300,bob=Math.sin(tick/14)*2;px('#1c1c1c',gx-26,gy-120+bob,52,80);px('#fff',gx-8,gy-120+bob,16,40);px('#c0392b',gx-4,gy-116+bob,8,6);px('#e3b48a',gx-16,gy-160+bob,32,36);px('#2a1a10',gx-18,gy-166+bob,36,12);
  px('#111',gx-9,gy-148+bob,5,4);px('#111',gx+4,gy-148+bob,5,4);px('#2a1a10',gx-10,gy-133+bob,20,4);px('#2b2b2b',gx-22,gy-40,18,40);px('#2b2b2b',gx+4,gy-40,18,40);
  txt('GUI SEADE',gx,gy+16,5.4,'#f1c40f','center',1);txt('"A casa sempre ganha"',gx,gy+30,4,ID.cinza,'center',1);
- // máquina
- const mx=180,my=66;px('#7a1010',mx,my,350,232);px('#c0392b',mx+6,my+6,338,220);px('#f1c40f',mx+6,my+6,338,30);txt('🎰 BARRACO SLOTS 🎰',mx+175,my+28,8,'#7a1010','center',1);
- for(let i=0;i<3;i++){const x=mx+22+i*104;px('#111',x-3,my+50,98,110);px('#f5f0e6',x,my+53,92,104);
-  const s2=SIMB[SL.rol[i]],y=my+122+(SL.gira>i*18?Math.sin(tick*1.7+i)*10:0);txt(s2.e,x+46,y,26,'#000','center',1)}
- px('#7a1010',mx+20,my+168,310,46);px('#2a0a0a',mx+23,my+171,304,40);
- txt('APOSTA: '+SL.ap,mx+110,my+197,8,'#fff','center',1);txt('◀ ▶',mx+110,my+209,4,ID.cinza,'center',1);
- px(SL.gira?'#555':'#2ecc71',mx+206,my+176,110,30);txt(SL.gira?'GIRANDO…':'GIRAR',mx+261,my+197,7,'#fff','center',1);
- if(SL.msg)txt(SL.msg,mx+175,my+252,8,SL.ganho>SL.ap?'#2ecc71':SL.ganho?'#f1c40f':'#e74c3c','center',1);
+ // máquina (sprite) — janelas dos rolos no sprite: x 83/169/252, y 251, 60x70 (imagem 469x599)
+ const sk=SL.gira>40?'slot_down':'slot_up',ok=sprOk(sk),MH=262,mx=330-469*MH/599/2,my=46,k=MH/599;
+ if(ok)g.drawImage(SPR[sk],mx,my,469*k,MH);else{px('#c0392b',mx,my,240,MH)}
+ const R=[[83,251],[169,251],[252,251]];
+ for(let i=0;i<3;i++){const rx=mx+R[i][0]*k,ry=my+R[i][1]*k,rw=60*k,rh=70*k;g.save();g.beginPath();g.rect(rx,ry,rw,rh);g.clip();px('#fbf7ee',rx,ry,rw,rh);
+  const roda=SL.gira>i*18,off=roda?(tick*9+i*13)%rh:0;
+  if(roda){for(const d of[-1,0,1])txt(SIMB[(SL.rol[i]+d+SIMB.length)%SIMB.length].e,rx+rw/2,ry+rh*.68+off+d*rh-rh/2,15,'#000','center',1)}
+  else txt(SIMB[SL.rol[i]].e,rx+rw/2,ry+rh*.68,15,'#000','center',1);
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(rx,ry,rw,5);g.fillRect(rx,ry+rh-5,rw,5);g.restore()}
+ // painel de aposta embaixo
+ px('#1a0808',170,318,320,20);txt('APOSTA: '+SL.ap+'  ◀ ▶',235,329,5.6,'#fff','center',1);
+ px(SL.gira?'#555':'#2ecc71',330,319,154,18);txt(SL.gira?'GIRANDO…':'PUXAR A ALAVANCA',407,329,4.8,'#fff','center',1);
+ if(SL.msg)txt(SL.msg,520,250,6.4,7.4,SL.ganho>SL.ap?'#2ecc71':SL.ganho?'#f1c40f':'#e74c3c','center',1);
  // tabela de prêmios
- SIMB.forEach((o,i)=>txt(o.e+o.e+o.e+' ×'+o.x,632,90+i*30,5.4,ID.osso,'right',1));txt('2 iguais: devolve',632,272,4.6,ID.cinza,'right',1);
+ SIMB.forEach((o,i)=>txt(o.e+o.e+o.e+' ×'+o.x,632,80+i*30,5.4,ID.osso,'right',1));txt('2 iguais: devolve',632,262,4.6,ID.cinza,'right',1);
  px(ID.preto,0,338,W,22);txt('◀ ▶ APOSTA (1 · 3 · 5)  ·  ENTER / J GIRAR  ·  K SAIR   —   jogue com moderação: a casa ganha no longo prazo',W/2,353,4.2,ID.cinza,'center',1)}
 // escolha da torre
 let DS=0;const DK=['facil','media','dificil'];
@@ -1494,7 +1499,7 @@ function modoTela(){
  inf[2].forEach((t,k)=>txt(t,x+16,260+k*15,5,ID.cinza,'left',1));
  if(modoSel===6){const d=saveLocal();txt('💾',x+w/2,118,22,'#fff','center',1);txt(d?(FASES[d.f]?FASES[d.f].nome:'FIM')+'  ·  R$ '+d.m+'  ·  '+d.a.length+' ARMAS':'NENHUM SAVE NESTE APARELHO',x+w/2,170,6,d?'#7fe08a':'#e74c3c','center',1);px('#3a2a20',x+w-250,296,110,24);txt('CÓDIGO',x+w-195,313,6,'#fff','center',1)}
  if(modoSel===8){txt('🎰',x+w/2-60,150,34,'#fff','center',1);txt('🪙 '+TOK.t+' TOKENS',x+w-20,130,9,'#f1c40f','right',1)}
- if(modoSel===7){if(sprOk('maria')){const m=SMETA.maria,s2=120/m.h;g.drawImage(SPR.maria,x+40,54+16,m.w*s2,120)}txt('🪙 '+TOK.t+' TOKENS',x+w-20,130,9,'#f1c40f','right',1)}
+ if(modoSel===7){const k2=sprOk('maria_loja0')?'maria_loja0':'maria';if(sprOk(k2)){const m=SMETA[k2],s2=126/m.h;g.drawImage(SPR[k2],x+40,54+10,m.w*s2,126)}txt('🪙 '+TOK.t+' TOKENS',x+w-20,130,9,'#f1c40f','right',1)}
  if(msgMenu){txt(msgMenu,x+w/2,40+250,6,'#e74c3c','center',1)}
  const pulsa=tick%50<35;px(pulsa?ID.telha:'#5a2a14',x+w-128,296,116,24);txt(modoSel===5||modoSel===7||modoSel===8?'ABRIR':modoSel===6?'CONTINUAR':'JOGAR',x+w-70,313,7,'#fff','center',1);
  // rodapé
