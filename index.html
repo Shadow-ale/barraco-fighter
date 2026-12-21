@@ -1351,7 +1351,7 @@ const INFO={4:['MODO HISTÓRIA','AVENTURA · 1 JOGADOR',['Atravesse o quintal, a
 function sprOk(k){const i=SPR[k];return i&&i.complete&&i.naturalWidth}
 function vitrine(i,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const cx=x+w/2,by=y+h-8;
  if(i===4){px('#2a0a06',x,y,w,h);for(let k=0;k<12;k++)px('rgba(255,140,60,.4)',x+(k*53+tick)%w,y+(k*37+tick*.5)%h,2,2);
-  if(sprOk('mob_sombrio')){const m=SMETA.mob_sombrio,s=110/m.h;g.drawImage(SPR.mob_sombrio,cx+20,y+6+Math.sin(tick/20)*4,m.w*s,110)}
+  if(sprOk('mob_sombrio_voo')){const m=SMETA.mob_sombrio_voo,s=120/m.h;g.drawImage(SPR.mob_sombrio_voo,cx+20,y+6+Math.sin(tick/20)*4,m.w*s,110)}
   if(sprOk('paje')){const m=SMETA.paje,s=100/m.h;g.drawImage(SPR.paje,x+30,by-100,m.w*s,100)}}
  else if(i===0){for(let k=0;k<5;k++)px(k===4?ID.telha:'#5a4030',x+30+k*4,by-k*24-20,50-k*6,20);g.translate(cx+50,by);g.scale(.62,.62);spr({noShadow:1,ch:ROSTER[(tick/200|0)%N],x:0,y:0,face:-1,st:tick%60<20?'punch':'idle',t:6,hit:0})}
  else if(i===1){g.translate(cx-70,by);g.scale(.6,.6);spr({noShadow:1,ch:ROSTER[((tick/200|0)+3)%N],x:0,y:0,face:1,st:tick%70<18?'kick':'idle',t:12,hit:0});g.translate(230,0);spr({noShadow:1,ch:ROSTER[((tick/200|0)+8)%N],x:0,y:0,face:-1,st:'idle',t:0,hit:0})}
@@ -1482,7 +1482,7 @@ function golpeHist(dano,alc,alto,empurra){const pj=HI.pj;
    HI.fx.push({x:m.x,y:m.y-m.b.h,t:20,s:'-'+Math.round(dano)});if(m.hp<=0)morreMob(m)}}}
 // projétil x corpo do bicho: usa a silhueta inteira (largura proporcional ao tamanho, da cabeça ao pé) com folga
 function acertaCorpo(m,q,fx){const top=m.y-m.b.h*(m.boss?1:1.05)-10;return Math.abs(m.x-q.x)<fx+m.b.h*.28&&q.y>top&&q.y<m.y+6}
-function morreMob(m){HI.moedas+=m.b.$;SOM.bip();HI.fx.push({x:m.x,y:m.y-m.b.h-10,t:34,s:'+R$ '+m.b.$}) /* cada bicho derrotado já paga na hora */}
+function morreMob(m){m.morreT=0;m.hit=0;if(m.boss){m.y=CH;m.mod=null}HI.moedas+=m.b.$;SOM.bip();HI.fx.push({x:m.x,y:m.y-m.b.h-10,t:34,s:'+R$ '+m.b.$}) /* cada bicho derrotado já paga na hora */}
 function usaArma(){const pj=HI.pj,P_=HI.eq.poder,A=IT(HI.arma);if(pj.cd>0)return;
  pj.st='punch';pj.t=14;pj.swing=14;SOM.vento();const hy=pj.y-95;
  if(P_==='fogo'){HI.proj.push({x:pj.x+pj.face*30,y:hy,vx:pj.face*7,t:0,k:'fogo',d:IT('fogo').dmg,fura:1});pj.cd=45;fala('Fogo!');return}
@@ -1541,23 +1541,24 @@ function updHist(){HI.t++;
    pj.hp-=m.b.d*(1+HI.fase*.2)*(1-def)*(bloq?.2:1);if(bloq){HI.fx.push({x:pj.x,y:pj.y-170,t:20,s:'BLOQUEOU!'});SOM.bip();pj.shHit=14}pj.inv=40;pj.hit=8;pj.vy=-4;pj.x+=Math.sign(pj.x-m.x)*34;SOM.chute();shake=6;HI.fx.push({x:pj.x,y:pj.y-150,t:24,s:'-'+Math.round(m.b.d)});
    if(pj.hp<=0){HI.vidas--;HI.etapa='morreu';HI.t=0;fala(HI.vidas>0?'Tenta de novo!':'Fim de jogo')}}}
  // bichos andam (patrulham a plataforma ou o chão), urutau voa em onda
- const B=HI.boss;if(B&&B.hp>0){B.t++;if(B.hit>0)B.hit--;B.dir=Math.sign(pj.x-B.x)||-1;
+ const B=HI.boss;if(B&&B.hp>0){B.t++;if(B.hit>0)B.hit--;if(B.tiro>0)B.tiro--;B.dir=Math.sign(pj.x-B.x)||-1;
   if(B.mod==='mergulho'){B.x+=B.vx;B.y+=B.vy;B.vy+=.25;B.atk=14;
    if(Math.abs(B.x-pj.x)<70&&Math.abs((B.y-100)-(pj.y-80))<90&&pj.inv<=0){const def=(HI.eq.escudo?.25:0)+(HI.eq.armadura?IT(HI.eq.armadura).def:0);pj.hp-=B.b.d*(1-def);pj.inv=50;pj.hit=8;pj.vy=-6;pj.x+=Math.sign(pj.x-B.x)*60;shake=10;SOM.chute();if(pj.hp<=0){HI.vidas--;HI.etapa='morreu';HI.t=0;fala(HI.vidas>0?'Tenta de novo!':'O Olho venceu')}}
    if(B.y>=CH-20||B.t>70){B.mod='sobe';B.vy=0}}
   else if(B.mod==='sobe'){B.y+=((CH-170)-B.y)*.06;B.atk=0;if(Math.abs(B.y-(CH-170))<4)B.mod=null}
   else{B.x+=((pj.x+(B.x>pj.x?220:-220))-B.x)*.012;B.y=CH-170+Math.sin(B.t/20)*18;B.atk=0;
    if(B.t%170===0){B.mod='mergulho';B.t=0;const dx=pj.x-B.x;B.vx=dx/40;B.vy=-2;fala('Kraaah!')}
-   else if(B.t%110===0){for(const a of[-.25,0,.25]){const ang=Math.atan2((pj.y-80)-(B.y-120),pj.x-B.x)+a;HI.hproj.push({x:B.x,y:B.y-130,vx:Math.cos(ang)*5,vy:Math.sin(ang)*5,t:0})}HI.fx.push({x:B.x,y:B.y-150,t:20,s:'O OLHO TE VÊ!'})}}
+   else if(B.t%110===0){B.tiro=26;for(const a of[-.25,0,.25]){const ang=Math.atan2((pj.y-80)-(B.y-120),pj.x-B.x)+a;HI.hproj.push({x:B.x,y:B.y-130,vx:Math.cos(ang)*5,vy:Math.sin(ang)*5,t:0})}HI.fx.push({x:B.x,y:B.y-150,t:20,s:'O OLHO TE VÊ!'})}}
   if(!B.fase2&&B.hp<B.b.hp/2){B.fase2=1;fala('Meus filhos, ataquem!');for(const xx of[B.x-300,B.x+300]){const b=BICHOS.urutau;HI.mobs.push({tipo:'urutau',b,x:Math.max(60,Math.min(1240,xx)),y:CH-80,hp:b.hp*1.6,dir:-1,fy:CH-80,t:0,hit:0,atk:0})}}}
  for(const q of HI.hproj){q.t++;q.x+=q.vx;q.y+=q.vy;if(q.t>140)q.dead=1;
   if(Math.abs(q.x-pj.x)<26&&q.y>pj.y-170&&q.y<pj.y&&pj.inv<=0){q.dead=1;const def=(HI.eq.escudo?.25:0)+(HI.eq.armadura?IT(HI.eq.armadura).def:0),bloq=HI.eq.escudo&&(pj.face>0?K.left:K.right);pj.hp-=10*(1-def)*(bloq?.2:1);if(bloq)pj.shHit=14;pj.inv=30;pj.hit=6;SOM.chute();if(pj.hp<=0){HI.vidas--;HI.etapa='morreu';HI.t=0;fala('O Olho venceu')}}}
  HI.hproj=HI.hproj.filter(q=>!q.dead);
  if(B&&B.hp<=0&&HI.etapa==='fase'){HI.etapa='vitoria';HI.t=0;fala('O Urutau Sombrio caiu! A rep está livre!');shake=20;return}
+ for(const m of HI.mobs)if(m.hp<=0&&m.morreT!==undefined&&m.morreT<60){m.morreT++;if(m.y<(m.fy||CH)&&!m.base)m.y=Math.min(m.fy||CH,m.y+6)} // cai no chão
  for(const m of HI.mobs){if(m.hp<=0||m.boss)continue;m.t++;if(m.hit>0)m.hit--;
   const perto=Math.abs(m.x-pj.x)<360;if(!perto)continue;
   const dx=pj.x-m.x,mesmo=Math.abs((m.y-m.b.h/2)-(pj.y-70))<70;
-  if(Math.abs(dx)<m.b.alc&&mesmo){m.dir=Math.sign(dx)||1;if(!m.atk&&m.t%50===0&&!m.hit)m.atk=26;continue} // perto: para e bate
+  m.anda=0;if(Math.abs(dx)<m.b.alc&&mesmo){m.dir=Math.sign(dx)||1;if(!m.atk&&m.t%50===0&&!m.hit){m.atk=26;m.golpes=(m.golpes||0)+1}continue}m.anda=!m.atk&&!m.hit // perto: para e bate
   if(m.atk)continue;
   if(m.b.voa){m.dir=Math.sign(dx)||-1;m.x+=m.dir*m.b.v;m.y+=((pj.y-30)-m.y)*.02+Math.sin(m.t/14)*.8}
   else{m.x+=m.dir*m.b.v*(m.hit?0:1);const lim=m.base?[m.base[0]+8,m.base[0]+m.base[2]-8]:[0,(HI&&HI.lvw||LVW)];
@@ -1589,8 +1590,21 @@ function torreFundo(cam){const gr=G.createLinearGradient(0,0,0,H0());gr.addColor
  G.fillStyle='#ff7a1a';G.beginPath();G.ellipse(tx,22,34,15,0,0,7);G.fill();G.fillStyle='#ffd24a';G.beginPath();G.ellipse(tx,22,20,11,0,0,7);G.fill();px('#1a0000',tx-3,10,6,24); // o Olho
  for(let i=0;i<30;i++){const ax=(i*97+tick*(.4+i%3*.2))%W,ay=(i*53+tick*.6)%H0();px('rgba(255,140,60,.5)',ax,ay,2,2)} // cinzas
  px('#3a2414',20-cam*.6,CH-90,120,90);px('#7a3a22',10-cam*.6,CH-110,140,22);txt('REP',80-cam*.6,CH-50,6,'#f1c40f','center',1)}
-function bichoSpr(m,x,y){if(m.boss){G.save();G.fillStyle='rgba(255,60,10,'+(.18+.1*Math.sin(tick/5))+')';G.beginPath();G.ellipse(x,y-m.b.h*.5,m.b.h*.6,m.b.h*.55,0,0,7);G.fill();G.restore()}const ka='mob_'+m.tipo+'_atk',k=m.atk&&m.atk<16&&imgOk(ka)?ka:'mob_'+m.tipo;
- if(imgOk(k)){const im=SPR[k],mm=SMETA[k],h=m.b.h*(k===ka?1.04:1),w=mm.w*h/mm.h;G.save();G.translate(x,y);if(m.dir>0)G.scale(-1,1);if(m.hit&&m.hit%4<2)G.globalAlpha=.4;G.imageSmoothingEnabled=false;G.drawImage(im,-w/2,-h,w,h);G.restore()}
+// pose do bicho: nocaute > dor > ataque (soco ou voadora alternando) > andar (2 quadros) > guarda
+function posteBicho(m){const T='mob_'+m.tipo,ok=k=>imgOk(k)&&SMETA[k];
+ if(m.boss){if(m.hp<=0)return ok(T+'_ko')?T+'_ko':T;if(m.mod==='mergulho'&&ok(T+'_dive'))return T+'_dive';if(m.tiro>0&&ok(T+'_fogo'))return T+'_fogo';return ok(T+'_voo')?T+'_voo':T}
+ if(m.hp<=0)return ok(T+'_ko')?T+'_ko':T;
+ if(m.hit>0&&ok(T+'_hurt'))return T+'_hurt';
+ if(m.atk&&m.atk<16){const pulo=(m.golpes||0)%3===2;if(pulo&&ok(T+'_jump'))return T+'_jump';if(ok(T+'_atk'))return T+'_atk'}
+ if(m.b.voa)return (m.t>>3)%2&&ok(T+'_walk')?T+'_walk':T;
+ if(m.anda&&ok(T+'_walk'))return (m.t>>3)%2?T+'_walk':T;
+ return T}
+function bichoSpr(m,x,y){if(m.boss&&m.hp>0){G.save();G.fillStyle='rgba(255,60,10,'+(.18+.1*Math.sin(tick/5))+')';G.beginPath();G.ellipse(x,y-m.b.h*.5,m.b.h*.6,m.b.h*.55,0,0,7);G.fill();G.restore()}
+ const k=posteBicho(m);
+ if(imgOk(k)){const im=SPR[k],mm=SMETA[k],h=m.b.h*(mm.rel||1)*(k.endsWith('_atk')?1.04:1),w=mm.w*h/mm.h;G.save();G.translate(x,y);if(m.dir>0)G.scale(-1,1);
+  if(m.hp<=0)G.globalAlpha=Math.max(0,1-Math.max(0,(m.morreT||0)-30)/30);else if(m.hit&&m.hit%4<2)G.globalAlpha=.55;
+  if(k.endsWith('_hurt'))G.translate(-6*Math.sin(m.hit),0);
+  G.imageSmoothingEnabled=false;G.drawImage(im,-w/2,-h,w,h);G.restore()}
  else{px(m.b.cor,x-m.b.h*.7,y-m.b.h,m.b.h*1.4,m.b.h);px('#fff',x-m.dir*m.b.h*.5,y-m.b.h*.8,4,4)}}
 function npcSpr(k,x,y,h,flip){if(!imgOk(k)){px('#777',x-20,y-h,40,h);return}const im=SPR[k],mm=SMETA[k],w=mm.w*h/mm.h;G.save();G.translate(x,y);if(flip)G.scale(-1,1);G.imageSmoothingEnabled=false;G.drawImage(im,-w/2,-h,w,h);G.restore()}
 function drawHist(){g=G;
@@ -1623,7 +1637,7 @@ function drawHist(){g=G;
  // porta da rep no fim
  {const x=(HI&&HI.lvw||LVW)-70-cam;if(x<W+60){px('#3a2414',x-30,CH-110,70,110);px('#8b5a2b',x-26,CH-106,62,106);px('#f1c40f',x+26,CH-56,5,5);txt('REP',x+5,CH-118,6,ID.telha,'center',1)}}
  for(const d of HI.drops){const x=d.x-cam;px('#b8860b',x-6,d.y-12,12,12);px('#f1c40f',x-4,d.y-10,8,8)}
- for(const m of HI.mobs)if(m.hp>0){const x=m.x-cam;if(x>-60&&x<W+60)bichoSpr(m,x,m.y+(m.base?5:0))}
+ for(const m of HI.mobs)if(m.hp>0||(m.morreT||0)<60){const x=m.x-cam;if(x>-90&&x<W+90)bichoSpr(m,x,m.y+(m.base?5:0))}
  for(const q of HI.proj){const x=q.x-cam;if(q.k==='chinelo'||q.k==='machado'){G.save();G.translate(x,q.y);G.rotate(q.t/2*Math.sign(q.vx));armaIcon(q.k,0,0,q.k==='machado'?52:26);G.restore()}
   else if(q.k==='flecha'){G.save();G.translate(x,q.y);G.rotate(Math.atan2(q.vy||0,q.vx));px('#8b5a2b',-18,-1,30,3);px('#ccc',12,-3,7,7);px('#eee',-22,-4,6,9);G.restore()}
   else if(q.k==='fogo'){G.save();G.translate(x,q.y);G.scale(Math.sign(q.vx),1);armaIcon('fogo',0,0,58);G.restore()}
