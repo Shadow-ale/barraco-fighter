@@ -994,7 +994,7 @@ function sprImg(f){
  if(!imgOk(nm)){const rs={upper:'win',grab:'punch',sweep:'kick',air:'kick',pwind:'punch',kwind:'kick',walk:'idle',dance1:'win',dance2:'win'}[ps];if(rs){nm=key+'_'+rs;baixa=ps==='sweep'}}if(!imgOk(nm)&&poseOf(f)==='ko'&&imgOk(key+'_hurt')){nm=key+'_hurt';deita=1} // sem pose de nocaute: deita a pose de dor
  if(!imgOk(nm)&&imgOk(key+'_idle'))nm=key+'_idle';
  if(!imgOk(nm)||!SMETA[base])return false;
- const pg=nm.startsWith('pinguim'),m=SMETA[nm],H=(pg?160:178)*c.sy,sc=H/SMETA[pg?'pinguim':base].h;
+ const pg=nm.startsWith('pinguim'),m=SMETA[nm],H=(pg?160:178)*c.sy*(f.heroi?.78:1),sc=H/SMETA[pg?'pinguim':base].h;
  const w=m.w*sc,h=m.h*sc,bob=f.st==='walk'?Math.abs(Math.sin(tick/5))*-3:f.st==='idle'?Math.sin(tick/12)*1.5:0;
  const face=key==='jorge'?1:f.face; // o Jorge já foi desenhado olhando para a esquerda
  if(!f.noShadow){G.fillStyle='rgba(0,0,0,.4)';G.beginPath();G.ellipse(f.x,FLOOR+1,Math.min(w*.4,70)*(f.y<FLOOR?.7:1),6,0,0,7);G.fill()}
@@ -1550,7 +1550,7 @@ function updHist(){HI.t++;
  if(HI.etapa==='morreu'){if(HI.t>90&&(press('ok')||press('punch')||tap)){tap=null;if(HI.vidas>0)montaFase();else{scene='title';mode=null;HI=null;zera();montaPads()}}return}
  const pj=HI.pj;
  // movimento
- const spd=3.2;if(pj.st!=='punch'&&pj.st!=='kick'){// com escudo: se tem bicho perto, o lutador fica de frente pra ele e anda de costas (segurar pra trás = guarda)
+ const spd=3.2;if(pj.st!=='punch'&&pj.st!=='kick'&&pj.st!=='crouch'){// com escudo: se tem bicho perto, o lutador fica de frente pra ele e anda de costas (segurar pra trás = guarda)
   const alvo=HI.eq.escudo?HI.mobs.filter(m=>m.hp>0&&Math.abs(m.x-pj.x)<240).sort((p,q)=>Math.abs(p.x-pj.x)-Math.abs(q.x-pj.x))[0]:null;
   if(K.left){pj.x-=spd*(alvo&&alvo.x>pj.x?.6:1);pj.face=-1}if(K.right){pj.x+=spd*(alvo&&alvo.x<pj.x?.6:1);pj.face=1}if(alvo)pj.face=Math.sign(alvo.x-pj.x)||pj.face}
  pj.x=Math.max(20,Math.min((HI&&HI.lvw||LVW)-20,pj.x));
@@ -1562,7 +1562,7 @@ function updHist(){HI.t++;
  if(pj.t>0){pj.t--;if(!pj.t)pj.st='idle'}
  if(pj.swing>0){pj.swing--;if(HI.arma==='arco'&&pj.swing===6&&!pj.rajada){const h=HAND_W||{x:pj.x+pj.face*40,y:pj.y-100};HI.proj.push({x:h.x+pj.face*10,y:h.y,vx:pj.face*12,vy:0,t:0,k:'flecha',d:IT('arco').dmg});SOM.vento()}
   if(pj.swing===Math.floor((pj.swMax||16)*({pesado:.3,estocada:.55,chicote:.4}[IT(HI.arma).mov]||.45))&&HI.golpePend){const A=HI.golpePend;golpeHist(A[0],A[1],80,A[2]);HI.golpePend=null}} // acerta no meio do movimento
- if(pj.st==='idle'||pj.st==='walk')pj.st=pj.y<pe2-2?'air':(K.left||K.right)?'walk':'idle';
+ if(pj.st==='idle'||pj.st==='walk'||pj.st==='crouch')pj.st=pj.y<pe2-2?'air':(K.down&&pj.y>=CH-1)?'crouch':(K.left||K.right)?'walk':'idle';
  if(pj.st==='air'&&pj.y>=pe2)pj.st='idle';
  if(press('punch')&&!pj.t){const A=IT(HI.arma);
   pj.st='punch';pj.t=A.tiro?22:A.vel;pj.swing=A.tiro?22:A.vel;pj.swMax=A.tiro?22:A.vel;HI.golpePend=A.tiro?null:[A.dmg,A.alc,A.emp];SOM.vento();
@@ -1589,10 +1589,10 @@ function updHist(){HI.t++;
   else if(B.mod==='sobe'){B.y+=((CH-170)-B.y)*.06;B.atk=0;if(Math.abs(B.y-(CH-170))<4)B.mod=null}
   else{B.x+=((pj.x+(B.x>pj.x?220:-220))-B.x)*.012;B.y=CH-170+Math.sin(B.t/20)*18;B.atk=0;
    if(B.t%170===0){B.mod='mergulho';B.t=0;const dx=pj.x-B.x;B.vx=dx/40;B.vy=-2;fala('Kraaah!')}
-   else if(B.t%110===0){B.tiro=26;for(const a of[-.25,0,.25]){const ang=Math.atan2((pj.y-80)-(B.y-120),pj.x-B.x)+a;HI.hproj.push({x:B.x,y:B.y-130,vx:Math.cos(ang)*5,vy:Math.sin(ang)*5,t:0})}HI.fx.push({x:B.x,y:B.y-150,t:20,s:'O OLHO TE VÊ!'})}}
+   else if(B.t%110===0){B.tiro=26;for(const a of[-.25,0,.25]){const ang=Math.atan2((pj.y-80)-(B.y-120),pj.x-B.x)+a;HI.hproj.push({x:B.x,y:B.y-130,vx:Math.cos(ang)*3.6,vy:Math.sin(ang)*3.6,t:0})}HI.fx.push({x:B.x,y:B.y-150,t:20,s:'O OLHO TE VÊ!'})}}
   if(!B.fase2&&B.hp<B.b.hp/2){B.fase2=1;fala('Meus filhos, ataquem!');for(const xx of[B.x-300,B.x+300]){const b=BICHOS.urutau;HI.mobs.push({tipo:'urutau',b,x:Math.max(60,Math.min(1240,xx)),y:CH-80,hp:b.hp*1.6,dir:-1,fy:CH-80,t:0,hit:0,atk:0})}}}
  for(const q of HI.hproj){q.t++;q.x+=q.vx;q.y+=q.vy;if(q.t>140)q.dead=1;
-  if(Math.abs(q.x-pj.x)<26&&q.y>pj.y-170&&q.y<pj.y&&pj.inv<=0){q.dead=1;const def=(HI.eq.escudo?.25:0)+(HI.eq.armadura?IT(HI.eq.armadura).def:0),bloq=HI.eq.escudo&&(pj.face>0?K.left:K.right);pj.hp-=10*(1-def)*(bloq?.2:1);if(bloq)pj.shHit=14;pj.inv=30;pj.hit=6;SOM.chute();if(pj.hp<=0){HI.vidas--;HI.etapa='morreu';HI.t=0;fala('O Olho venceu')}}}
+  if(Math.abs(q.x-pj.x)<22&&q.y>pj.y-(pj.st==='crouch'?70:125)&&q.y<pj.y-4&&pj.inv<=0){q.dead=1;const def=(HI.eq.escudo?.25:0)+(HI.eq.armadura?IT(HI.eq.armadura).def:0),bloq=HI.eq.escudo&&(pj.face>0?K.left:K.right);pj.hp-=10*(1-def)*(bloq?.2:1);if(bloq)pj.shHit=14;pj.inv=30;pj.hit=6;SOM.chute();if(pj.hp<=0){HI.vidas--;HI.etapa='morreu';HI.t=0;fala('O Olho venceu')}}}
  HI.hproj=HI.hproj.filter(q=>!q.dead);
  if(B&&B.hp<=0&&HI.etapa==='fase'){HI.etapa='vitoria';HI.t=0;fala('O Urutau Sombrio caiu! A rep está livre!');shake=20;return}
  for(const m of HI.mobs)if(m.hp<=0&&m.morreT!==undefined&&m.morreT<60){m.morreT++;if(m.y<(m.fy||CH)&&!m.base)m.y=Math.min(m.fy||CH,m.y+6)} // cai no chão
@@ -1715,7 +1715,14 @@ function troncoDe(nm){if(TRC[nm])return TRC[nm];const im=SPR[nm],m=SMETA[nm];if(
   return TRC[nm]=[a,b,top+alt*.19,top+alt*.52]}catch(e){return TRC[nm]=null}}
 // desenha o sprite e "veste" a armadura: pinta só por cima dos pixels do corpo (source-atop num canvas à parte)
 let VEST_HIT=0;const VC=document.createElement('canvas'),VX=VC.getContext('2d');
-function vesteDraw(im,nm,arm,dx,dy,w,h,sc){const t=troncoDe(nm);if(!t){G.drawImage(im,dx,dy,w,h);return}
+const COLC={};
+function coleteDe(im,nm,arm){const k=nm+'|'+arm;if(COLC[k])return COLC[k];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ try{const d=x.getImageData(0,0,c.width,c.height),p=d.data,P=arm==='peitoral'?[[52,58,66],[150,160,172],[225,232,240]]:[[58,32,14],[122,74,38],[176,120,70]];
+  for(let i=0;i<p.length;i+=4){if(p[i+3]<100)continue;const r=p[i],g=p[i+1],b=p[i+2];
+   if(b>r+18&&b>=g&&b>60){const L=Math.min(1,(r+g+b)/3/170),A=L<.5?P[0]:P[1],B=L<.5?P[1]:P[2],t=L<.5?L*2:(L-.5)*2;for(let j=0;j<3;j++)p[i+j]=A[j]+(B[j]-A[j])*t}} // pixel azulado do colete
+  x.putImageData(d,0,0)}catch(e){}
+ return COLC[k]=c}
+function vesteDraw(im,nm,arm,dx,dy,w,h,sc){if(nm.startsWith('viaj_')){G.drawImage(coleteDe(im,nm,arm),dx,dy,w,h);if(VEST_HIT){G.save();G.globalAlpha=.35;G.globalCompositeOperation='lighter';G.drawImage(coleteDe(im,nm,arm),dx,dy,w,h);G.restore()}return}const t=troncoDe(nm);if(!t){G.drawImage(im,dx,dy,w,h);return}
  VC.width=im.naturalWidth;VC.height=im.naturalHeight;VX.imageSmoothingEnabled=false;VX.clearRect(0,0,VC.width,VC.height);VX.drawImage(im,0,0);
  VX.globalCompositeOperation='source-atop';const[a,b,y0,y1]=t,tw=b-a,th=y1-y0,o=tw*.14,P=arm==='peitoral';
  const cor=P?['#7d8693','#d9e0e8','#4a5059']:['#6b3f1f','#9a6236','#3a2210'];
