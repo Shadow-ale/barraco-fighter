@@ -946,7 +946,7 @@ const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',
 fetch('sprites/meta.json').then(r=>r.json()).then(m=>{Object.assign(SMETA,m);for(const k in m){const i=new Image();i.src='sprites/'+k+'.png';SPR[k]=i}}).catch(()=>{});
 const imgOk=k=>SPR[k]&&SPR[k].complete&&SPR[k].naturalWidth>0;
 function poseOf(f){
- if(f.swing>0)return f.swing>9?'pwind':'punch'; /* golpe com ferramenta: prepara e desce */
+ if(f.swing>0)return f.arco?'punch':f.swing>9?'pwind':'punch'; /* golpe com ferramenta: prepara e desce */
  if(f.force)return f.force;
  if(f.upper>0)return 'upper'; /* gancho subindo */
  const st=f.st;
@@ -1479,13 +1479,13 @@ function updHist(){HI.t++;
  const yAntes=pj.y;pj.vy+=.55;pj.y+=pj.vy;const pe2=chao(pj,yAntes);if(pj.y>=pe2&&pj.vy>=0){pj.y=pe2;pj.vy=0}
  if(pj.cd>0)pj.cd--;if(pj.inv>0)pj.inv--;if(pj.hit>0)pj.hit--;
  if(pj.t>0){pj.t--;if(!pj.t)pj.st='idle'}
- if(pj.swing>0){pj.swing--;if(pj.swing===Math.floor((pj.swMax||16)*.55)&&HI.golpePend){const A=HI.golpePend;golpeHist(A[0],A[1],80,A[2]);HI.golpePend=null}} // acerta no meio do movimento
+ if(pj.swing>0){pj.swing--;if(HI.arma==='arco'&&pj.swing===6&&!pj.rajada){const h=HAND_W||{x:pj.x+pj.face*40,y:pj.y-100};HI.proj.push({x:h.x+pj.face*10,y:h.y,vx:pj.face*12,vy:0,t:0,k:'flecha',d:IT('arco').dmg});SOM.vento()}
+  if(pj.swing===Math.floor((pj.swMax||16)*.55)&&HI.golpePend){const A=HI.golpePend;golpeHist(A[0],A[1],80,A[2]);HI.golpePend=null}} // acerta no meio do movimento
  if(pj.st==='idle'||pj.st==='walk')pj.st=pj.y<pe2-2?'air':(K.left||K.right)?'walk':'idle';
  if(pj.st==='air'&&pj.y>=pe2)pj.st='idle';
  if(press('punch')&&!pj.t){const A=IT(HI.arma);
-  pj.st='punch';pj.t=A.vel;pj.swing=A.vel;pj.swMax=A.vel;HI.golpePend=A.tiro?null:[A.dmg,A.alc,A.emp];SOM.vento();
-  if(A.tiro)HI.proj.push({x:pj.x+pj.face*30,y:pj.y-95,vx:pj.face*11,vy:0,t:0,k:'flecha',d:A.dmg});
-  else HI.fx.push({x:pj.x+pj.face*A.alc*.55,y:pj.y-80,t:10,arco:HI.arma})}
+  pj.st='punch';pj.t=A.tiro?22:A.vel;pj.swing=A.tiro?22:A.vel;pj.swMax=A.tiro?22:A.vel;HI.golpePend=A.tiro?null:[A.dmg,A.alc,A.emp];SOM.vento();
+  if(!A.tiro)HI.fx.push({x:pj.x+pj.face*A.alc*.55,y:pj.y-80,t:10,arco:HI.arma})}
  if(pj.rajada>0&&tick%6===0){golpeHist(IT(HI.arma).dmg,95,85,8);pj.swing=8;pj.swMax=8;pj.rajada--}
  if(pj.dash>0){pj.dash--;pj.x+=pj.face*7;if(pj.dash%4===0)golpeHist(IT(HI.arma).dmg,120,85,22)}
  if(pj.gira>0)pj.gira--;
@@ -1567,7 +1567,7 @@ function drawHist(){g=G;
   else if(q.k==='fogo'){G.save();G.translate(x,q.y);G.scale(Math.sign(q.vx),1);armaIcon('fogo',0,0,58);G.restore()}
   else{G.fillStyle='rgba(140,230,120,'+(.5-q.t/160)+')';for(let i=0;i<5;i++){G.beginPath();G.arc(x+Math.cos(i*1.3+q.t/8)*18,q.y+Math.sin(i*2)*14,16+q.t/8,0,7);G.fill()}}}
  for(const e of HI.fx){const x=e.x-cam;if(e.raio){G.globalAlpha=e.t/18;armaIcon('raio',x,e.y-40,70);px('#bdf',x-3,0,6,e.y);G.globalAlpha=1}else if(e.onda){G.strokeStyle='rgba(200,160,90,'+e.t/20+')';G.lineWidth=5;G.beginPath();G.ellipse(x,e.y,(22-e.t)*12,(22-e.t)*2,0,0,7);G.stroke()}else if(e.arco){G.strokeStyle='rgba(255,255,255,.8)';G.globalAlpha=e.t/12;G.lineWidth=6;G.beginPath();const f=HI.pj.face>0?0:Math.PI;G.arc(x,e.y,40,f-1.2,f+1.2);G.stroke();G.globalAlpha=1}else txt(e.s,x,e.y-(30-e.t),6,'#fff','center')}
- const pj=HI.pj;if(!(pj.inv>0&&tick%6<3)){HAND=null;const fx={...pj,x:pj.x-cam};if(pj.gira>0)fx.face=tick%6<3?1:-1;spr(fx);desenhaEquip(fx)}
+ const pj=HI.pj;if(!(pj.inv>0&&tick%6<3)){HAND=null;const fx={...pj,x:pj.x-cam,arco:HI.arma==='arco'};if(pj.gira>0)fx.face=tick%6<3?1:-1;spr(fx);desenhaEquip(fx)}
  // HUD
  px('#000a',8,8,250,40);txt(FASES[HI.fase].nome,16,24,5.5,ID.telha,'left',1);
  px('#333',16,32,160,8);px(pj.hp>30?'#2ecc71':'#e74c3c',16,32,160*Math.max(0,pj.hp)/100,8);
@@ -1578,7 +1578,7 @@ function drawHist(){g=G;
  if(HI.etapa==='morreu'){px('#000b',0,0,W,H0());txt(HI.vidas>0?'VOCÊ CAIU!':'FIM DE JOGO',W/2,160,14,'#e74c3c','center');txt((touch?'TOQUE':'ENTER')+(HI.vidas>0?' PARA TENTAR DE NOVO':' PARA VOLTAR'),W/2,210,6,ID.osso,'center',1)}}
 const ARMA_TAM={chinelo:30};
 /* ---- empunhadura: acha o punho da frente em cada pose e encaixa a arma ali ---- */
-let HAND=null;const HANDC={};
+let HAND=null,HAND_W=null;const cam_=()=>HI?HI.cam|0:0;const HANDC={};
 function maoDe(nm){if(HANDC[nm])return HANDC[nm];const im=SPR[nm];if(!im||!im.naturalWidth)return null;
  try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
   const d=x.getImageData(0,0,c.width,c.height).data,W_=c.width,H_=c.height;let mx=-1,my=0;
@@ -1589,7 +1589,16 @@ function desenhaEquip(f){const pj=HI.pj,H=178*f.ch.sy,face=f.face;
  // armadura no peito e escudo no braço de trás
  if(HI.eq.armadura){G.save();G.globalAlpha=.92;armaIcon(HI.eq.armadura,f.x+face*4,f.y-H*.6,H*.27);G.restore()}
  if(HI.eq.escudo){G.save();G.translate(f.x+face*8,f.y-H*.46);G.scale(face,1);G.rotate(-.12);armaIcon('escudo',0,0,H*.24);G.restore()}
- const A=IT(HI.arma),hd=HAND||{x:f.x+face*30,y:f.y-H*.55};if(!imgOk('arma_'+A.k))return;
+ const A=IT(HI.arma),hd=HAND||{x:f.x+face*30,y:f.y-H*.55};HAND_W={x:hd.x+cam_(),y:hd.y};
+ if(A.k==='arco'){const mira=pj.swing>0,puxa=mira?(pj.swing>6?Math.min(1,(22-pj.swing)/10):0):0,R=H*.24;
+  const bx=hd.x,by=mira?hd.y:hd.y+6,tx=bx-face*6;
+  G.strokeStyle='#5a3418';G.lineWidth=6;G.beginPath();G.moveTo(tx,by-R);G.quadraticCurveTo(bx+face*R*.55,by,tx,by+R);G.stroke();
+  G.strokeStyle='#a0642c';G.lineWidth=3;G.beginPath();G.moveTo(tx,by-R);G.quadraticCurveTo(bx+face*R*.55,by,tx,by+R);G.stroke();
+  px('#3a2010',bx-3,by-5,6,10); // empunhadura
+  const sx=tx-face*(4+puxa*R*.9);G.strokeStyle='#eee';G.lineWidth=1.5;G.beginPath();G.moveTo(tx,by-R);G.lineTo(sx,by);G.lineTo(tx,by+R);G.stroke();
+  if(mira&&pj.swing>6){G.save();G.translate(sx,by);G.scale(face,1);px('#8b5a2b',0,-1,R*1.05+8,3);px('#ccc',R*1.05+6,-3,7,7);px('#f5f5f5',-4,-4,7,9);G.restore()}
+  return}
+ if(!imgOk('arma_'+A.k))return;
  // ângulo: guarda -> ergue pra trás -> desce na frente
  let ang=A.ang;if(pj.swing>0){const k=1-pj.swing/(pj.swMax||16);ang=A.tiro?-90:k<.45?A.ang-110*(k/.45):A.ang-110+(155*(k-.45)/.55)}
  if(A.k==='lanca'&&pj.swing>0)ang=-5;if(pj.dash>0)ang=0;if(pj.gira>0)ang=tick*40;
