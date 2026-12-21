@@ -946,6 +946,7 @@ const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',
 fetch('sprites/meta.json').then(r=>r.json()).then(m=>{Object.assign(SMETA,m);for(const k in m){const i=new Image();i.src='sprites/'+k+'.png';SPR[k]=i}}).catch(()=>{});
 const imgOk=k=>SPR[k]&&SPR[k].complete&&SPR[k].naturalWidth>0;
 function poseOf(f){
+ if(f.swing>0)return f.swing>9?'pwind':'punch'; /* golpe com ferramenta: prepara e desce */
  if(f.force)return f.force;
  if(f.upper>0)return 'upper'; /* gancho subindo */
  const st=f.st;
@@ -1398,9 +1399,9 @@ const POEMAS=[
  ['Vês! Ninguém assistiu ao formidável','Enterro de tua última quimera.','— Augusto dos Anjos, Versos Íntimos'],
  ['Ai! que preguiça!...','','— Mário de Andrade, Macunaíma']];
 /* bichos: vida, velocidade, dano, moedas, tamanho, voa? */
-const BICHOS={rato:{n:'RATO',hp:12,v:1.6,d:7,$:2,h:26,cor:'#888'},barata:{n:'BARATA',hp:8,v:2.4,d:5,$:1,h:16,cor:'#5a3a1a'},
- lagartixa:{n:'LAGARTIXA',hp:14,v:2,d:7,$:2,h:16,cor:'#d8c8a0'},gamba:{n:'GAMBÁ',hp:26,v:1.2,d:10,$:4,h:34,cor:'#bbb'},
- calango:{n:'CALANGO',hp:20,v:2.8,d:9,$:3,h:20,cor:'#8a6a3a'},urutau:{n:'URUTAU',hp:22,v:1.8,d:10,$:4,h:34,cor:'#7a5a3a',voa:1}};
+const BICHOS={rato:{n:'RATO',hp:30,v:1.5,d:8,$:2,h:124,alc:77,cor:'#888'},barata:{n:'BARATA',hp:22,v:2.1,d:6,$:1,h:108,alc:72,cor:'#5a3a1a'},
+ lagartixa:{n:'LAGARTIXA',hp:28,v:1.9,d:8,$:2,h:118,alc:90,cor:'#d8c8a0'},gamba:{n:'GAMBÁ',hp:52,v:1.1,d:12,$:4,h:140,alc:80,cor:'#bbb'},
+ calango:{n:'CALANGO',hp:40,v:2.4,d:10,$:3,h:132,alc:100,cor:'#8a6a3a'},urutau:{n:'URUTAU',hp:38,v:1.7,d:10,$:4,h:124,alc:87,cor:'#7a5a3a',voa:1}};
 const FASES=[{nome:'O QUINTAL',bichos:['rato','barata']},{nome:'A COZINHA',bichos:['lagartixa','gamba']},{nome:'O TELHADO',bichos:['calango','urutau']}];
 /* armas do Bona: usadas no botão ESPECIAL */
 const ARMAS=[{k:'chinelo',n:'CHINELO',p:0,desc:'Chinelada de perto · ★ arremessa'},{k:'vassoura',n:'VASSOURA',p:15,desc:'Vassourada de longe · ★ giro largo'},
@@ -1413,18 +1414,18 @@ function poemaHist(){HI.etapa='poema';HI.t=0;HI.poema=HI.fase*2+((Math.random()*
  scene='hist';const p=POEMAS[HI.poema];setTimeout(()=>fala(p[0]+' '+p[1]),400)}
 function montaFase(){const f=FASES[HI.fase];HI.etapa='fase';HI.t=0;HI.cam=0;HI.proj=[];HI.fx=[];HI.drops=[];
  /* plataformas: [x, y, largura] */
- const pl=[];let x=380;while(x<LVW-500){const y=CH-60-((x/7)%3|0)*45-((Math.random()*2)|0)*20;pl.push([x,y,110+((Math.random()*60)|0)]);x+=230+((Math.random()*140)|0)}
+ const pl=[];let x=380;while(x<LVW-500){const y=CH-70-((x/7)%3|0)*32-((Math.random()*2)|0)*14; /* até ~CH-148: o pulo alcança */pl.push([x,y,110+((Math.random()*60)|0)]);x+=260+((Math.random()*140)|0)}
  HI.pl=pl;HI.mobs=[];
- for(let i=0;i<14+HI.fase*4;i++){const tipo=f.bichos[i%2],b=BICHOS[tipo],mx=500+i*((LVW-800)/(14+HI.fase*4));
+ for(let i=0;i<10+HI.fase*3;i++){const tipo=f.bichos[i%2],b=BICHOS[tipo],mx=500+i*((LVW-800)/(10+HI.fase*3));
   const p=!b.voa&&i%3===1?pl.find(q=>q[0]<mx&&q[0]+q[2]>mx):null;
-  HI.mobs.push({tipo,b,x:mx,y:b.voa?CH-140-(i%3)*30:p?p[1]:CH,hp:b.hp*(1+HI.fase*.25),dir:-1,base:p,fy:CH-140-(i%3)*30,t:i*13,hit:0})}
+  HI.mobs.push({tipo,b,x:mx,y:b.voa?CH-60-(i%3)*20:p?p[1]:CH,hp:b.hp*(1+HI.fase*.25),dir:-1,base:p,fy:CH-60-(i%3)*20,t:i*13,hit:0,atk:0})}
  HI.pj={ch:ROSTER[mine],x:80,y:CH,vy:0,face:1,st:'idle',t:0,hit:0,hp:100,inv:0,cd:0,noShadow:1};
  fala(f.nome);say(f.nome,80)}
-function chao(o){ // onde o personagem pisa (chão ou plataforma, atravessável por baixo)
- let y=CH;for(const p of HI.pl)if(o.x>p[0]-6&&o.x<p[0]+p[2]+6&&o.y<=p[1]+2&&p[1]<y&&o.vy>=0)y=Math.min(y,p[1]);return y}
+function chao(o,antes){ // onde o personagem pisa (chão ou plataforma, atravessável por baixo)
+ const y0=antes===undefined?o.y:antes;let y=CH;for(const p of HI.pl)if(o.x>p[0]-8&&o.x<p[0]+p[2]+8&&y0<=p[1]+3&&p[1]<y&&o.vy>=0&&!(o.desce>0))y=Math.min(y,p[1]);return y}
 function golpeHist(dano,alc,alto,empurra){const pj=HI.pj;
  for(const m of HI.mobs){if(m.hp<=0)continue;const dx=(m.x-pj.x)*pj.face;
-  if(dx>-10&&dx<alc&&Math.abs((m.y-m.b.h/2)-(pj.y-50))<alto){m.hp-=dano;m.hit=10;m.x+=pj.face*(empurra||12);SOM.chute();
+  if(dx>-20&&dx<alc+m.b.h*.25&&Math.abs((m.y-m.b.h/2)-(pj.y-70))<alto+m.b.h*.3){m.hp-=dano;m.hit=10;m.x+=pj.face*(empurra||12);SOM.chute();
    HI.fx.push({x:m.x,y:m.y-m.b.h,t:20,s:'-'+Math.round(dano)});if(m.hp<=0)morreMob(m)}}}
 function morreMob(m){HI.moedas+=m.b.$;SOM.bip();HI.fx.push({x:m.x,y:m.y-m.b.h-10,t:34,s:'+R$ '+m.b.$}) /* cada bicho derrotado já paga na hora */}
 function usaArma(){const pj=HI.pj,a=HI.arma;if(pj.cd>0)return;
@@ -1445,27 +1446,34 @@ function updHist(){HI.t++;
  const spd=3.2;if(pj.st!=='punch'&&pj.st!=='kick'){if(K.left){pj.x-=spd;pj.face=-1}if(K.right){pj.x+=spd;pj.face=1}}
  pj.x=Math.max(20,Math.min(LVW-20,pj.x));
  const pe=chao(pj);const noChao=pj.y>=pe-1&&pj.vy>=0;
- if(noChao&&press('up')){pj.vy=-11.5;SOM.pulo()}
- if(press('down')&&noChao&&pe<CH){pj.y+=4;pj.vy=1} // desce da plataforma
- pj.vy+=.55;pj.y+=pj.vy;const pe2=chao(pj);if(pj.y>=pe2&&pj.vy>=0){pj.y=pe2;pj.vy=0}
+ if(noChao&&press('up')){pj.vy=-13;SOM.pulo()}
+ if(pj.desce>0)pj.desce--;if(press('down')&&noChao&&pe<CH){pj.desce=10;pj.vy=1} // desce da plataforma
+ const yAntes=pj.y;pj.vy+=.55;pj.y+=pj.vy;const pe2=chao(pj,yAntes);if(pj.y>=pe2&&pj.vy>=0){pj.y=pe2;pj.vy=0}
  if(pj.cd>0)pj.cd--;if(pj.inv>0)pj.inv--;if(pj.hit>0)pj.hit--;
  if(pj.t>0){pj.t--;if(!pj.t)pj.st='idle'}
+ if(pj.swing>0){pj.swing--;if(pj.swing===9&&HI.golpePend){const A=HI.golpePend;golpeHist(A[0],A[1],80,A[2]);HI.golpePend=null}} // acerta no meio do movimento
  if(pj.st==='idle'||pj.st==='walk')pj.st=pj.y<pe2-2?'air':(K.left||K.right)?'walk':'idle';
  if(pj.st==='air'&&pj.y>=pe2)pj.st='idle';
  if(press('punch')&&!pj.t){const A={chinelo:[9,78,12],vassoura:[12,118,18],rodo:[18,98,40],inseticida:[7,92,8]}[HI.arma];
-  pj.st='punch';pj.t=14;golpeHist(A[0],A[1],75,A[2]);SOM.vento();HI.fx.push({x:pj.x+pj.face*A[1]*.55,y:pj.y-55,t:10,arco:HI.arma})
+  pj.st='punch';pj.t=16;pj.swing=16;HI.golpePend=A;SOM.vento();HI.fx.push({x:pj.x+pj.face*A[1]*.55,y:pj.y-55,t:10,arco:HI.arma})
   if(HI.arma==='inseticida')HI.proj.push({x:pj.x+pj.face*40,y:pj.y-60,vx:pj.face*2,t:40,k:'nuvem'})}
  if(press('kick')&&!pj.t){pj.st='kick';pj.t=18;golpeHist(12,85,60,18);SOM.vento()}
  if(press('special'))usaArma();
  // pisão: cair em cima do bicho mata (estilo Mario)
  for(const m of HI.mobs){if(m.hp<=0)continue;
   if(pj.vy>2&&Math.abs(m.x-pj.x)<24+m.b.h/3&&pj.y>m.y-m.b.h-6&&pj.y<m.y-m.b.h+14){m.hp-=20;m.hit=10;pj.vy=-8;HI.fx.push({x:m.x,y:m.y-m.b.h,t:20,s:'PISÃO!'});SOM.chute();if(m.hp<=0)morreMob(m);continue}
-  if(pj.inv<=0&&Math.abs(m.x-pj.x)<20+m.b.h/2&&Math.abs((m.y-m.b.h/2)-(pj.y-45))<45+m.b.h/2){pj.hp-=m.b.d;pj.inv=50;pj.hit=8;pj.vy=-5;pj.x-=Math.sign(m.x-pj.x)*30;SOM.chute();fala('Ai!');
+  }
+ for(const m of HI.mobs){if(m.hp<=0||!m.atk)continue;m.atk--;
+  if(m.atk===10&&pj.inv<=0&&Math.abs(m.x-pj.x)<m.b.alc+20&&Math.abs((m.y-m.b.h/2)-(pj.y-70))<70){ // o golpe do bicho acertou
+   pj.hp-=m.b.d*(1+HI.fase*.2);pj.inv=40;pj.hit=8;pj.vy=-4;pj.x+=Math.sign(pj.x-m.x)*34;SOM.chute();shake=6;HI.fx.push({x:pj.x,y:pj.y-150,t:24,s:'-'+Math.round(m.b.d)});
    if(pj.hp<=0){HI.vidas--;HI.etapa='morreu';HI.t=0;fala(HI.vidas>0?'Tenta de novo!':'Fim de jogo')}}}
  // bichos andam (patrulham a plataforma ou o chão), urutau voa em onda
  for(const m of HI.mobs){if(m.hp<=0)continue;m.t++;if(m.hit>0)m.hit--;
   const perto=Math.abs(m.x-pj.x)<360;if(!perto)continue;
-  if(m.b.voa){m.x+=m.dir*m.b.v;m.y=m.fy+Math.sin(m.t/18)*30;if(Math.abs(m.x-pj.x)>220)m.dir=Math.sign(pj.x-m.x)}
+  const dx=pj.x-m.x,mesmo=Math.abs((m.y-m.b.h/2)-(pj.y-70))<70;
+  if(Math.abs(dx)<m.b.alc&&mesmo){m.dir=Math.sign(dx)||1;if(!m.atk&&m.t%50===0&&!m.hit)m.atk=26;continue} // perto: para e bate
+  if(m.atk)continue;
+  if(m.b.voa){m.dir=Math.sign(dx)||-1;m.x+=m.dir*m.b.v;m.y+=((pj.y-30)-m.y)*.02+Math.sin(m.t/14)*.8}
   else{m.x+=m.dir*m.b.v*(m.hit?0:1);const lim=m.base?[m.base[0]+8,m.base[0]+m.base[2]-8]:[0,LVW];
    if(m.x<lim[0]||m.x>lim[1]){m.dir*=-1;m.x=Math.max(lim[0],Math.min(lim[1],m.x))}
    if(!m.base&&Math.abs(m.x-pj.x)<200&&m.t%90===0)m.dir=Math.sign(pj.x-m.x)||-1}}
@@ -1484,8 +1492,8 @@ function updHist(){HI.t++;
  HI.cam+=((pj.x-W*.4)-HI.cam)*.12;HI.cam=Math.max(0,Math.min(LVW-W,HI.cam));
  // fim da fase: chegou na porta da rep
  if(pj.x>LVW-90){HI.etapa='loja';HI.sel=0;HI.t=0;HI.msg='';fala('Fala, parceiro! Bora comprar umas armas?')}}
-function bichoSpr(m,x,y){const k='mob_'+m.tipo;
- if(imgOk(k)){const im=SPR[k],mm=SMETA[k],h=m.b.h*1.5,w=mm.w*h/mm.h;G.save();G.translate(x,y);if(m.dir>0)G.scale(-1,1);if(m.hit&&m.hit%4<2)G.globalAlpha=.4;G.imageSmoothingEnabled=false;G.drawImage(im,-w/2,-h,w,h);G.restore()}
+function bichoSpr(m,x,y){const ka='mob_'+m.tipo+'_atk',k=m.atk&&m.atk<16&&imgOk(ka)?ka:'mob_'+m.tipo;
+ if(imgOk(k)){const im=SPR[k],mm=SMETA[k],h=m.b.h*(k===ka?1.04:1),w=mm.w*h/mm.h;G.save();G.translate(x,y);if(m.dir>0)G.scale(-1,1);if(m.hit&&m.hit%4<2)G.globalAlpha=.4;G.imageSmoothingEnabled=false;G.drawImage(im,-w/2,-h,w,h);G.restore()}
  else{px(m.b.cor,x-m.b.h*.7,y-m.b.h,m.b.h*1.4,m.b.h);px('#fff',x-m.dir*m.b.h*.5,y-m.b.h*.8,4,4)}}
 function npcSpr(k,x,y,h,flip){if(!imgOk(k)){px('#777',x-20,y-h,40,h);return}const im=SPR[k],mm=SMETA[k],w=mm.w*h/mm.h;G.save();G.translate(x,y);if(flip)G.scale(-1,1);G.imageSmoothingEnabled=false;G.drawImage(im,-w/2,-h,w,h);G.restore()}
 function drawHist(){g=G;
@@ -1519,8 +1527,8 @@ function drawHist(){g=G;
   else{G.fillStyle='rgba(140,230,120,'+(.5-q.t/160)+')';for(let i=0;i<5;i++){G.beginPath();G.arc(x+Math.cos(i*1.3+q.t/8)*18,q.y+Math.sin(i*2)*14,16+q.t/8,0,7);G.fill()}}}
  for(const e of HI.fx){const x=e.x-cam;if(e.arco){G.strokeStyle={rodo:'#ddd',vassoura:'#e5c07b',chinelo:'#2e86de',inseticida:'#7ee07e'}[e.arco];G.globalAlpha=e.t/12;G.lineWidth=6;G.beginPath();const f=HI.pj.face>0?0:Math.PI;G.arc(x,e.y,40,f-1.2,f+1.2);G.stroke();G.globalAlpha=1}else txt(e.s,x,e.y-(30-e.t),6,'#fff','center')}
  const pj=HI.pj;if(!(pj.inv>0&&tick%6<3))spr({...pj,x:pj.x-cam});
- {const bate=pj.st==='punch'&&pj.t>0,ang=bate?pj.face*(1.6-pj.t/14*2.2):pj.face*.3;
-  G.save();G.translate(pj.x-cam+pj.face*(bate?60:34),pj.y-(bate?118:108));G.scale(pj.face,1);G.rotate(ang*pj.face);if(HI.arma==='vassoura'||HI.arma==='rodo'){G.rotate(Math.PI);G.translate(-22,14)} /* segura pelo cabo, cabeça pra frente */ armaIcon(HI.arma,0,-6);G.restore()}
+ {const bate=pj.swing>0,k=bate?1-pj.swing/16:0,ang=bate?pj.face*(-2.3+k*3.4):pj.face*.3; /* sobe por cima da cabeça e desce na frente */
+  G.save();G.translate(pj.x-cam+pj.face*(bate?30+k*36:34),pj.y-(bate?140-k*30:108));G.scale(pj.face,1);G.rotate(ang*pj.face);if(HI.arma==='vassoura'||HI.arma==='rodo'){G.rotate(Math.PI);G.translate(-22,14)} /* segura pelo cabo, cabeça pra frente */ armaIcon(HI.arma,0,-6);G.restore()}
  // HUD
  px('#000a',8,8,250,40);txt(FASES[HI.fase].nome,16,24,5.5,ID.telha,'left',1);
  px('#333',16,32,160,8);px(pj.hp>30?'#2ecc71':'#e74c3c',16,32,160*Math.max(0,pj.hp)/100,8);
