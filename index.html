@@ -131,7 +131,7 @@ const ROSTER=[
    sp:'proj',pt:'bola',delay:8,pose:'chute',spNome:'CHUTE DE BICO',spDesc:'Chuta uma bola que vai quicando'}),
  M({nome:'PINGU',tipo:'EQUILIBRADO',pele:'#e0b088',roupa:'#1a1a1a',hair:'longo',cabelo:'#3a2214',acc:['barba','heroi'],
    sp:'proj',pt:'tijolo',count:2,gap:10,spNome:'TIJOLADA',spDesc:'Acerte 3 tijolos e vira pinguim'}),
- M({nome:'BONA',tipo:'TANQUE',sx:0.98,sy:0.86,spd:2.8,jump:8.5,pow:1.1,armor:1,reach:.9,combo:2,pele:'#e3a77c',roupa:'#c8b48a',calca:'#c8b48a',hair:'curto',cabelo:'#141010',acc:['barba','semcamisa','short'],
+ M({nome:'BONA',tipo:'TANQUE',sx:0.95,sy:0.94,spd:2.8,jump:8.5,pow:1.1,armor:1,reach:.9,combo:2,pele:'#e3a77c',roupa:'#c8b48a',calca:'#c8b48a',hair:'curto',cabelo:'#141010',acc:['barba','semcamisa','short'],
    sp:'soneca',spNome:'SONECA',spDesc:'Toca a flauta verde, dorme e recupera a vida (2x por luta)'}),
  M({nome:'PELADO',tipo:'EQUILIBRADO',sx:0.94,pele:'#e0b088',acc:['pelado'],
    sp:'proj',pt:'vaso',spNome:'VASO DE PLANTA',spDesc:'Arremessa vasos com plantas'})
@@ -408,8 +408,8 @@ function act(f,inp){
  if(f.cd>0)f.cd--;if(f.cw>0)f.cw--;else f.cn=0;if(f.red>0)f.red--;
  if(f.pend){if(--f.pend.t<=0){fire(f,f.pend.pt);if(--f.pend.n>0)f.pend.t=f.pend.gap;else f.pend=null}}
  // estados longos dos especiais
- if(f.st==='flauta'){f.t--;if(f.t%5===0)fx.push({x:f.x+f.face*34,y:f.y-118,t:26,fumaca:1,vx:f.face*.8});if(f.t<=0){f.st='dorme';f.t=150;pop(f.x,f.y-90,'ZZZ...','#5f5')}return grav(f)}
- if(f.st==='dorme'){f.t--;f.hp=Math.min(100,f.hp+0.6);if(f.t%14===0)fx.push({x:f.x+f.face*20,y:f.y-80,t:40,zz:1});if(f.t<=0){f.st='acorda';f.t=22}return grav(f)} // dorme: não reage, mas cura
+ if(f.st==='flauta'){f.t--;if(f.t%5===0)fx.push({x:f.x+f.face*34,y:f.y-118,t:26,fumaca:1,vx:f.face*.8});if(f.t<=0){f.st='dorme';f.t=300;f.dormeMax=300;pop(f.x,f.y-90,'ZZZ...','#5f5')}return grav(f)}
+ if(f.st==='dorme'){f.t--;f.hp=Math.min(100,f.hp+0.3);if(f.t%14===0)fx.push({x:f.x+f.face*20,y:f.y-80,t:40,zz:1});if(f.t<=0){f.st='acorda';f.t=34;pop(f.x,f.y-120,'BOM DIA!','#5f5')}return grav(f)} // dorme: não reage, mas cura
  if(f.st==='acorda'){f.t--;if(f.t<=0)f.st='idle';return grav(f)}
  if(f.st==='fake'){f.t--;if(Math.abs(o.x-f.x)<75&&o.y>FLOOR-50&&!o.dive)contra(f,o);else if(f.t<=0){f.st='idle';pop(f.x,f.y-90,'ZZZ... OPA','#fff')}return grav(f)}
  if(f.dive>0){f.dive--; /* persegue o rival debaixo da terra */ f.alvo=Math.max(30,Math.min(W-30,o.x+f.erro));if(Math.abs(f.alvo-f.x)>4)f.x+=Math.sign(f.alvo-f.x)*Math.min(6.5,Math.abs(f.alvo-f.x));if(tick%6===0)fx.push({k:'splash',x:f.x,y:FLOOR,t:10});
@@ -1017,6 +1017,10 @@ function sprImg(f){
  if(f.st==='charge'){const k=f.charge/CARGA;G.fillStyle='#000';G.fillRect(f.x-24,f.y-H-16,48,8);G.fillStyle=k>=.95?'#fff':'#4af';G.fillRect(f.x-22,f.y-H-14,44*k,4)}
  return true;
 }
+// folhas de jornal cobrindo quem tá dormindo (sobem e descem com a respiração)
+function jornais(f){const r=Math.sin(tick/18)*2;for(const[dx,dy,a,w]of[[-40,-30,-.15,58],[2,-38,.12,62],[34,-26,.25,50]]){g.save();g.translate(f.x+dx*f.face,f.y+dy+r);g.rotate(a*f.face);
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-w/2+3,-15,w,32);g.fillStyle='#e9e4d4';g.fillRect(-w/2,-18,w,32);g.fillStyle='#bdb6a2';g.fillRect(-w/2,-18,w,3);
+  g.fillStyle='#4a463e';g.fillRect(-w/2+4,-13,w*.6,4);for(let i=0;i<4;i++)g.fillRect(-w/2+4,-6+i*5,w-8-(i%2)*10,2);g.fillStyle='#9a9384';g.fillRect(w/2-16,-7,12,10);g.restore()}}
 function spr(f){
  if(f.dive>0)return fighter(f);
  if(f.guerreiro&&!['win','ko'].includes(poseOf(f)))return drawGuerreiro(f);
@@ -1806,7 +1810,7 @@ function draw(){
  if(stage===2)drawTreze();
  fx.filter(w=>w.k==='dust'||w.k==='splash').forEach(drawFx);
  walls.forEach(drawWall);
- [P,C].sort((a,b)=>(a.st==='idle'||a.st==='walk')?-1:1).forEach(f=>spr(f));
+ [P,C].sort((a,b)=>(a.st==='idle'||a.st==='walk')?-1:1).forEach(f=>{spr(f);if(f.st==='dorme')jornais(f)});
  projs.forEach(drawProj);fx.filter(w=>w.k==='hit'||w.k==='txt').forEach(drawFx);
  if(maria&&!intro)drawMaria(maria);
  g.restore();
