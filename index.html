@@ -994,7 +994,8 @@ function sprImg(f){
  G.imageSmoothingEnabled=false;
  if(deita){G.rotate(-Math.PI/2);G.translate(-h*.15,-w*.45)}
  if(gira){G.translate(0,gira>1?-h*.15:0);G.rotate(gira)}
- G.drawImage(SPR[nm],-m.ax*sc,-h,w,h);
+ if(f.vest&&!deita&&!gira)vesteDraw(SPR[nm],nm,f.vest,-m.ax*sc,-h,w,h,sc);else G.drawImage(SPR[nm],-m.ax*sc,-h,w,h);
+ if(mode==='hist'&&!deita&&!gira&&f.vest!==undefined){const t=troncoDe(nm);if(t){const cr=f.st==='crouch'||baixa?.72:1,X=v=>f.x+tr+face*(c.sqx||1)*(v-m.ax)*sc,Y=v=>f.y+bob-(h-v*sc)*cr;TRONCO={xa:X(t[0]),xb:X(t[1]),y0:Y(t[2]),y1:Y(t[3])}}}
  if(mode==='hist'&&!deita&&!gira){const hm=maoDe(nm);if(hm){const cr=f.st==='crouch'||baixa?.72:1;HAND={x:f.x+tr+face*(c.sqx||1)*(hm[0]-m.ax)*sc,y:f.y+bob-(h-hm[1]*sc)*cr}}}
  if(f.red>0&&name!==key+'_special'){G.globalCompositeOperation='source-atop'}
  G.restore();
@@ -1624,7 +1625,7 @@ function drawHist(){g=G;
   else{G.fillStyle='rgba(140,230,120,'+(.5-q.t/160)+')';for(let i=0;i<5;i++){G.beginPath();G.arc(x+Math.cos(i*1.3+q.t/8)*18,q.y+Math.sin(i*2)*14,16+q.t/8,0,7);G.fill()}}}
  for(const e of HI.fx){const x=e.x-cam;if(e.raio){G.globalAlpha=e.t/18;armaIcon('raio',x,e.y-40,70);px('#bdf',x-3,0,6,e.y);G.globalAlpha=1}else if(e.onda){G.strokeStyle='rgba(200,160,90,'+e.t/20+')';G.lineWidth=5;G.beginPath();G.ellipse(x,e.y,(22-e.t)*12,(22-e.t)*2,0,0,7);G.stroke()}else if(e.arco){G.strokeStyle='rgba(255,255,255,.8)';G.globalAlpha=e.t/12;G.lineWidth=6;G.beginPath();const f=HI.pj.face>0?0:Math.PI;G.arc(x,e.y,40,f-1.2,f+1.2);G.stroke();G.globalAlpha=1}else txt(e.s,x,e.y-(30-e.t),6,'#fff','center')}
  for(const q of HI.hproj){const x=q.x-cam;G.fillStyle='rgba(255,120,20,.45)';G.beginPath();G.arc(x,q.y,14,0,7);G.fill();G.fillStyle='#ffd24a';G.beginPath();G.arc(x,q.y,7,0,7);G.fill()}
- const pj=HI.pj;if(!(pj.inv>0&&tick%6<3)){HAND=null;const fx={...pj,x:pj.x-cam,y:pj.y+(pj.y<CH-1&&pj.vy===0?7:0),arco:HI.arma==='arco',mov:IT(HI.arma).mov};if(pj.gira>0)fx.face=tick%6<3?1:-1;spr(fx);desenhaEquip(fx)}
+ const pj=HI.pj;if(!(pj.inv>0&&tick%6<3)){HAND=null;const fx={...pj,vest:HI.eq.armadura||0,x:pj.x-cam,y:pj.y+(pj.y<CH-1&&pj.vy===0?7:0),arco:HI.arma==='arco',mov:IT(HI.arma).mov};if(pj.gira>0)fx.face=tick%6<3?1:-1;spr(fx);desenhaEquip(fx)}
  // HUD
  px('#000a',8,8,250,40);txt(FASES[HI.fase].nome,16,24,5.5,ID.telha,'left',1);
  px('#333',16,32,160,8);px(pj.hp>30?'#2ecc71':'#e74c3c',16,32,160*Math.max(0,pj.hp)/100,8);
@@ -1638,16 +1639,60 @@ function drawHist(){g=G;
 const ARMA_TAM={chinelo:30};
 /* ---- empunhadura: acha o punho da frente em cada pose e encaixa a arma ali ---- */
 let HAND=null,HAND_W=null;const cam_=()=>HI?HI.cam|0:0;const HANDC={};
+// tronco do sprite: faixa de linhas do peito/barriga e as colunas do corpo que passam pelo eixo (sem os braços soltos)
+const TRC={};let TRONCO=null;
+function troncoDe(nm){if(TRC[nm])return TRC[nm];const im=SPR[nm],m=SMETA[nm];if(!im||!im.naturalWidth||!m)return null;
+ try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height).data,W_=c.width,H_=c.height,op=(i,y)=>d[(y*W_+i)*4+3]>120;
+  let top=0;for(let y=0;y<H_;y++){let a=0;for(let i=0;i<W_;i++)if(op(i,y)){a=1;break}if(a){top=y;break}}
+  const alt=H_-top,ax=Math.round(m.ax),L=[],R=[];
+  for(let y=Math.floor(top+alt*.3);y<top+alt*.5;y++){let cx=ax;if(!op(cx,y)){let k=1;while(k<40&&!op(cx-k,y)&&!op(cx+k,y))k++;cx=op(cx-k,y)?cx-k:cx+k}
+   let a=cx,b=cx;while(a>0&&op(a-1,y))a--;while(b<W_-1&&op(b+1,y))b++;L.push(a);R.push(b)}
+  L.sort((p,q)=>p-q);R.sort((p,q)=>p-q);let a=L[L.length>>1],b=R[R.length>>1];
+  const lim=alt*.26;if(b-a>lim){const mid=(a+b)/2;a=Math.max(a,mid-lim/2-alt*.02);b=Math.min(b,mid+lim/2+alt*.02)} // braço colado no corpo: limita a largura
+  return TRC[nm]=[a,b,top+alt*.19,top+alt*.52]}catch(e){return TRC[nm]=null}}
+// desenha o sprite e "veste" a armadura: pinta só por cima dos pixels do corpo (source-atop num canvas à parte)
+const VC=document.createElement('canvas'),VX=VC.getContext('2d');
+function vesteDraw(im,nm,arm,dx,dy,w,h,sc){const t=troncoDe(nm);if(!t){G.drawImage(im,dx,dy,w,h);return}
+ VC.width=im.naturalWidth;VC.height=im.naturalHeight;VX.imageSmoothingEnabled=false;VX.clearRect(0,0,VC.width,VC.height);VX.drawImage(im,0,0);
+ VX.globalCompositeOperation='source-atop';const[a,b,y0,y1]=t,tw=b-a,th=y1-y0,o=tw*.14,P=arm==='peitoral';
+ const cor=P?['#7d8693','#d9e0e8','#4a5059']:['#6b3f1f','#9a6236','#3a2210'];
+ // forma: couraça afunilando na cintura, com ombreiras arredondadas
+ const forma=()=>{VX.beginPath();VX.moveTo(a-o*.2,y0+th*.14);VX.quadraticCurveTo(a+tw/2,y0-th*.04,b+o*.2,y0+th*.14);VX.lineTo(b-tw*.07,y1);VX.lineTo(a+tw*.07,y1);VX.closePath()};
+ VX.save();forma();VX.clip();
+ const g2=VX.createLinearGradient(a,0,b,0);g2.addColorStop(0,cor[2]);g2.addColorStop(.42,cor[1]);g2.addColorStop(1,cor[0]);VX.fillStyle=g2;VX.fillRect(a-o,y0-th*.1,tw+2*o,th*1.2);
+ if(P){VX.fillStyle='rgba(255,255,255,.55)';VX.fillRect(a+tw*.48,y0+th*.05,Math.max(1.5,tw*.04),th*.8);              // aresta central
+  VX.fillStyle='rgba(0,0,0,.28)';for(const v of[.45,.68])VX.fillRect(a,y0+th*v,tw,Math.max(1,th*.025));              // placas
+  VX.fillStyle='#2f343b';for(const[u,v]of[[.12,.25],[.88,.25],[.16,.85],[.84,.85]])VX.fillRect(a+tw*u-1,y0+th*v-1,2.5,2.5)}
+ else{VX.fillStyle='#2e1a0b';for(const u of[.28,.66])VX.fillRect(a+tw*u,y0,Math.max(2,tw*.06),th);
+  VX.fillStyle='#d8b27a';for(let k=0;k<4;k++)VX.fillRect(a+tw*.47,y0+th*(.25+k*.17),Math.max(2,tw*.06),2)}
+ VX.fillStyle=cor[2];VX.fillRect(a,y1-th*.1,tw,th*.1);VX.fillStyle='#c9a227';VX.fillRect(a+tw*.44,y1-th*.09,tw*.12,th*.08); // cinto e fivela
+ VX.globalCompositeOperation='soft-light';VX.globalAlpha=.28;VX.drawImage(im,0,0);VX.globalAlpha=1;VX.globalCompositeOperation='source-atop'; // herda as dobras/volume do corpo
+ VX.restore();
+ for(const sx of[a,b]){const gg=VX.createRadialGradient(sx,y0+th*.06,1,sx,y0+th*.12,o*1.6);gg.addColorStop(0,cor[1]);gg.addColorStop(1,cor[2]);
+  VX.fillStyle=gg;VX.beginPath();VX.ellipse(sx,y0+th*.13,o*1.35,th*.12,0,Math.PI,0);VX.lineTo(sx+o*1.35,y0+th*.2);VX.lineTo(sx-o*1.35,y0+th*.2);VX.fill()} // ombreiras
+ VX.globalCompositeOperation='source-over';
+ G.drawImage(VC,dx,dy,w,h)}
 function maoDe(nm){if(HANDC[nm])return HANDC[nm];const im=SPR[nm];if(!im||!im.naturalWidth)return null;
  try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
   const d=x.getImageData(0,0,c.width,c.height).data,W_=c.width,H_=c.height;let mx=-1,my=0;
   for(let y=Math.floor(H_*.2);y<H_*.58;y++)for(let i=W_-1;i>mx;i--)if(d[(y*W_+i)*4+3]>120){mx=i;my=y;break}
   let sy=0,n=0;for(let y=Math.floor(H_*.2);y<H_*.58;y++)for(let i=mx-10;i<=mx;i++)if(i>=0&&d[(y*W_+i)*4+3]>120){sy+=y;n++}
   return HANDC[nm]=[mx-6,n?sy/n:my]}catch(e){return HANDC[nm]=[im.naturalWidth*.8,im.naturalHeight*.35]}}
+// escudo redondo de madeira com aro e bossa de metal (inteiro, nada cortado)
+function escudoDraw(x,y,R,face,bloq){G.save();G.translate(x,y);G.scale(face*(bloq?1:.8),1);
+ G.fillStyle='rgba(0,0,0,.35)';G.beginPath();G.ellipse(2,3,R*.55,R,0,0,7);G.fill();
+ G.fillStyle='#4a4f57';G.beginPath();G.ellipse(0,0,R*.55,R,0,0,7);G.fill();             // aro
+ G.fillStyle='#8a5630';G.beginPath();G.ellipse(0,0,R*.48,R*.9,0,0,7);G.fill();          // madeira
+ G.strokeStyle='#5e3a1e';G.lineWidth=1.5;for(const k of[-.25,.25]){G.beginPath();G.moveTo(R*.48*k*2,-R*.85);G.lineTo(R*.48*k*2,R*.85);G.stroke()}
+ G.fillStyle='#b4bcc6';G.beginPath();G.ellipse(R*.05,0,R*.17,R*.3,0,0,7);G.fill();G.fillStyle='#e8edf3';G.fillRect(-R*.02,-R*.18,R*.07,R*.12); // bossa
+ G.fillStyle='#2b2f35';for(let k=0;k<8;k++){const a=k/8*Math.PI*2;G.fillRect(Math.cos(a)*R*.5-1,Math.sin(a)*R*.94-1,2,2)}
+ G.restore()}
 function desenhaEquip(f){const pj=HI.pj,H=178*f.ch.sy,face=f.face;
  // armadura no peito e escudo no braço de trás
- if(HI.eq.armadura){G.save();G.globalAlpha=.92;armaIcon(HI.eq.armadura,f.x+face*4,f.y-H*.6,H*.27);G.restore()}
- if(HI.eq.escudo){G.save();G.translate(f.x+face*8,f.y-H*.46);G.scale(face,1);G.rotate(-.12);armaIcon('escudo',0,0,H*.24);G.restore()}
+ if(HI.eq.escudo){const T=TRONCO,bloq=face>0?K.left:K.right,frente=T?(face>0?Math.max(T.xa,T.xb):Math.min(T.xa,T.xb)):f.x+face*20,
+   cy=T?T.y0+(T.y1-T.y0)*(bloq?.35:.55):f.y-H*.5,cx=frente+face*(bloq?H*.06:-H*.02),R=H*(bloq?.15:.13);
+  escudoDraw(cx,cy,R,face,bloq)}
  const A=IT(HI.arma),hd=HAND||{x:f.x+face*30,y:f.y-H*.55};HAND_W={x:hd.x+cam_(),y:hd.y};
  if(A.k==='arco'){const mira=pj.swing>0,puxa=mira?(pj.swing>6?Math.min(1,(22-pj.swing)/10):0):0,R=H*.24;
   const bx=hd.x,by=mira?hd.y:hd.y+6,tx=bx-face*6;
