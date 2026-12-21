@@ -1432,7 +1432,7 @@ function poemaHist(){HI.etapa='poema';HI.t=0;HI.poema=HI.fase*2+((Math.random()*
  scene='hist';const p=POEMAS[HI.poema];setTimeout(()=>fala(p[0]+' '+p[1]),400)}
 function montaFase(){const f=FASES[HI.fase];HI.etapa='fase';HI.t=0;HI.cam=0;HI.proj=[];HI.fx=[];HI.drops=[];
  /* plataformas: [x, y, largura] */
- const pl=[];let x=380;while(x<LVW-500){const y=CH-70-((x/7)%3|0)*32-((Math.random()*2)|0)*14; /* até ~CH-148: o pulo alcança */pl.push([x,y,110+((Math.random()*60)|0)]);x+=260+((Math.random()*140)|0)}
+ const pl=[];let x=380;while(x<LVW-500){const y=CH-70-((x/7)%3|0)*28-((Math.random()*2)|0)*10; /* mais alta: CH-136, o pulo passa folgado */ /* até ~CH-148: o pulo alcança */pl.push([x,y,110+((Math.random()*60)|0)]);x+=260+((Math.random()*140)|0)}
  HI.pl=pl;HI.mobs=[];
  for(let i=0;i<10+HI.fase*3;i++){const tipo=f.bichos[i%2],b=BICHOS[tipo],mx=500+i*((LVW-800)/(10+HI.fase*3));
   const p=!b.voa&&i%3===1?pl.find(q=>q[0]<mx&&q[0]+q[2]>mx):null;
@@ -1561,13 +1561,13 @@ function drawHist(){g=G;
  // porta da rep no fim
  {const x=LVW-70-cam;if(x<W+60){px('#3a2414',x-30,CH-110,70,110);px('#8b5a2b',x-26,CH-106,62,106);px('#f1c40f',x+26,CH-56,5,5);txt('REP',x+5,CH-118,6,ID.telha,'center',1)}}
  for(const d of HI.drops){const x=d.x-cam;px('#b8860b',x-6,d.y-12,12,12);px('#f1c40f',x-4,d.y-10,8,8)}
- for(const m of HI.mobs)if(m.hp>0){const x=m.x-cam;if(x>-60&&x<W+60)bichoSpr(m,x,m.y)}
+ for(const m of HI.mobs)if(m.hp>0){const x=m.x-cam;if(x>-60&&x<W+60)bichoSpr(m,x,m.y+(m.base?5:0))}
  for(const q of HI.proj){const x=q.x-cam;if(q.k==='chinelo'||q.k==='machado'){G.save();G.translate(x,q.y);G.rotate(q.t/2*Math.sign(q.vx));armaIcon(q.k,0,0,q.k==='machado'?52:26);G.restore()}
   else if(q.k==='flecha'){G.save();G.translate(x,q.y);G.rotate(Math.atan2(q.vy||0,q.vx));px('#8b5a2b',-18,-1,30,3);px('#ccc',12,-3,7,7);px('#eee',-22,-4,6,9);G.restore()}
   else if(q.k==='fogo'){G.save();G.translate(x,q.y);G.scale(Math.sign(q.vx),1);armaIcon('fogo',0,0,58);G.restore()}
   else{G.fillStyle='rgba(140,230,120,'+(.5-q.t/160)+')';for(let i=0;i<5;i++){G.beginPath();G.arc(x+Math.cos(i*1.3+q.t/8)*18,q.y+Math.sin(i*2)*14,16+q.t/8,0,7);G.fill()}}}
  for(const e of HI.fx){const x=e.x-cam;if(e.raio){G.globalAlpha=e.t/18;armaIcon('raio',x,e.y-40,70);px('#bdf',x-3,0,6,e.y);G.globalAlpha=1}else if(e.onda){G.strokeStyle='rgba(200,160,90,'+e.t/20+')';G.lineWidth=5;G.beginPath();G.ellipse(x,e.y,(22-e.t)*12,(22-e.t)*2,0,0,7);G.stroke()}else if(e.arco){G.strokeStyle='rgba(255,255,255,.8)';G.globalAlpha=e.t/12;G.lineWidth=6;G.beginPath();const f=HI.pj.face>0?0:Math.PI;G.arc(x,e.y,40,f-1.2,f+1.2);G.stroke();G.globalAlpha=1}else txt(e.s,x,e.y-(30-e.t),6,'#fff','center')}
- const pj=HI.pj;if(!(pj.inv>0&&tick%6<3)){HAND=null;const fx={...pj,x:pj.x-cam,arco:HI.arma==='arco',mov:IT(HI.arma).mov};if(pj.gira>0)fx.face=tick%6<3?1:-1;spr(fx);desenhaEquip(fx)}
+ const pj=HI.pj;if(!(pj.inv>0&&tick%6<3)){HAND=null;const fx={...pj,x:pj.x-cam,y:pj.y+(pj.y<CH-1&&pj.vy===0?7:0),arco:HI.arma==='arco',mov:IT(HI.arma).mov};if(pj.gira>0)fx.face=tick%6<3?1:-1;spr(fx);desenhaEquip(fx)}
  // HUD
  px('#000a',8,8,250,40);txt(FASES[HI.fase].nome,16,24,5.5,ID.telha,'left',1);
  px('#333',16,32,160,8);px(pj.hp>30?'#2ecc71':'#e74c3c',16,32,160*Math.max(0,pj.hp)/100,8);
