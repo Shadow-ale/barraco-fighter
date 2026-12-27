@@ -980,7 +980,7 @@ function update(){
     if(Math.abs(P.x-C.x)<gap&&Math.abs(P.y-C.y)<60){
      if(Math.sign(P.x-ox)===Math.sign(C.x-P.x))P.x=ox;
      if(Math.sign(C.x-oxC)===Math.sign(P.x-C.x))C.x=oxC;
-     if(Math.abs(P.x-C.x)<gap){const m=(P.x+C.x)/2,sd=P.x<C.x?-1:1;P.x=m+sd*gap/2;C.x=m-sd*gap/2}}}
+     if(Math.abs(P.x-C.x)<gap){/* no canto, os dois são afastados para dentro da tela */const m=Math.max(30+gap/2,Math.min(W-30-gap/2,(P.x+C.x)/2)),sd=P.x<C.x?-1:1;P.x=m+sd*gap/2;C.x=m-sd*gap/2}}}
    // muralha: ninguém atravessa por baixo dela
    walls.forEach(w=>{w.age++;w.t--;for(const f of[P,C]){if(f.dive||f.y<FLOOR-95)continue;if(Math.abs(f.x-w.x)<26){const s=Math.sign(f.x-w.x)||-w.o.face;f.x=w.x+s*26}}});
    walls=walls.filter(w=>w.t>0);
@@ -1296,7 +1296,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-e1';
+const BUILD='2026-12-27-f1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
