@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Rep Fighter</title>
 <meta name="description" content="Jogo de luta 2D estilo arcade 16-bit com os moradores de uma república estudantil, em frente à casa da república com telhado de telhas e piso de lajotas. Tela de título, seleção entre 16 lutadores com corpos e golpes especiais próprios, uma apresentadora que anuncia os rounds e um espectador que manda arrumar a casa. Controles por toque no celular e teclado no computador, com abaixar para desviar.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
@@ -63,6 +66,109 @@ body.touch #cfgBtn{display:none}
 #cod{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:60}#cod[hidden]{display:none}
 #codIn{width:100%;font:700 18px/1.3 monospace;padding:12px;background:#000;color:#7fe08a;border:1px solid #555;border-radius:8px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .codBt{display:flex;gap:8px;margin-top:12px}.codBt button{flex:1;background:#D9622B;color:#111;border:0;border-radius:8px;font:inherit;font-size:17px;cursor:pointer}.codBt #codNao{background:#333;color:#EDE8DD}
+/* ===== JOGO NO CELULAR (body.cel): barra com VOLTAR/PAUSA, listas grandes no lugar do menu desenhado e controle só na hora da luta ===== */
+body.cel{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;--tb:1}
+body.cel #modo,body.cel #cfgBtn{display:none}
+body.cel #wrap{max-width:none;margin:0;height:100vh;height:100dvh;display:grid;gap:8px;justify-items:center;
+ padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+ grid-template:"bar" auto "tela" auto "lista" minmax(0,1fr) "acoes" auto/minmax(0,1fr)}
+body.cel #barra{grid-area:bar;width:100%;display:flex;align-items:center;gap:8px;min-height:48px}
+body.cel #stage{grid-area:tela;width:100%;height:auto;margin:0;border-width:2px;border-color:#EDE8DD55;border-radius:8px;aspect-ratio:var(--ar)}
+body.cel #stage canvas{position:absolute;max-width:none}
+body.cel #stage[hidden],body.cel [hidden]{display:none!important}
+.cb{min-width:48px;min-height:48px;border:2px solid #EDE8DD55;border-radius:12px;background:#1e1713;color:var(--ink);font:400 18px/1 'Bebas Neue',sans-serif;letter-spacing:.05em;padding:0 13px;touch-action:manipulation;flex:none}
+.cb:active,.it:active,.cb.on{background:var(--ink);color:#111}
+#esc{border-color:var(--hot);background:#2a140a}
+#barTit{flex:1;text-align:center;font:400 21px/1.05 'Bebas Neue',sans-serif;letter-spacing:.05em}
+#barTok{color:#f1c40f;font:400 18px/1 'Bebas Neue',sans-serif;white-space:nowrap}
+#lista{grid-area:lista;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;gap:8px;align-content:start;grid-auto-rows:max-content;grid-template-columns:1fr;scrollbar-width:thin}
+#lista .sec{grid-column:1/-1;font:400 15px/1 'Bebas Neue',sans-serif;letter-spacing:.1em;color:var(--hot);padding:6px 2px 0}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 12px;border:2px solid #3a2a20;border-radius:12px;background:#1a120e;color:var(--ink);text-align:left;font:500 14px/1.25 'Barlow Condensed',sans-serif;touch-action:manipulation}
+.it b{display:block;font:400 21px/1.1 'Bebas Neue',sans-serif;letter-spacing:.03em}
+.it .tx{flex:1}.it small{font-size:15px;color:#b9b2a5}.it:active small{color:#333}
+.it i{font-style:normal;font-size:25px;width:32px;text-align:center;flex:none}
+.it u{text-decoration:none;font:400 18px/1.1 'Bebas Neue',sans-serif;color:#f1c40f;text-align:right;flex:none}.it u.v{color:#2ecc71}
+.it.on{border-color:var(--hot);background:#2a140a;box-shadow:0 0 0 1px var(--hot)}
+.it.on:active{background:var(--ink)}
+.it.tr{opacity:.55}
+.it canvas{image-rendering:pixelated;flex:none;border-radius:8px;display:block}
+.linhas .it canvas{width:52px;height:52px;object-fit:cover}
+#lista.cartas{grid-template-columns:1fr 1fr}
+.cartas .it{flex-direction:column;align-items:stretch;gap:6px;padding:8px;text-align:center}.cartas .it canvas{width:100%;height:auto;aspect-ratio:var(--a);object-fit:cover}
+#lista.rostos{grid-template-columns:repeat(6,1fr);gap:6px}
+.rostos .it{flex-direction:column;gap:0;padding:0;min-height:0;overflow:hidden;position:relative}.rostos .it canvas{width:100%;height:auto;aspect-ratio:1;border-radius:0}
+.rostos .it b{font-size:12px;line-height:19px;height:19px;width:100%;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:0}
+.rostos .it .tx{width:100%;flex:none}.rostos .it i{width:100%;height:auto;aspect-ratio:1;display:grid;place-items:center;font-size:34px}
+.rostos .it u{position:absolute;right:3px;top:3px;background:#f1c40f;color:#111;border-radius:6px;padding:2px 5px;font-size:14px}.rostos .tr u{background:none}
+#acoes{grid-area:acoes;width:100%;display:flex;flex-wrap:wrap;gap:8px}
+#info{flex:1 1 100%;font:500 15px/1.25 'Barlow Condensed',sans-serif;color:#d8d1c4;text-align:center}#info b{font:400 18px/1.1 'Bebas Neue',sans-serif;color:var(--hot);letter-spacing:.04em}
+#info .av{color:#f1c40f;font-weight:700}#info code{display:block;font:700 15px/1.35 monospace;color:#7fe08a;user-select:text;-webkit-user-select:text}
+.ac{flex:1 1 30%;min-height:56px;border:2px solid #EDE8DD55;border-radius:14px;background:#1e1713;color:var(--ink);font:400 20px/1.05 'Bebas Neue',sans-serif;letter-spacing:.05em;padding:6px 12px;touch-action:manipulation}
+.ac.p{flex:2 1 58%;background:var(--hot);border-color:var(--hot);color:#111;font-size:23px}.ac:disabled{background:#3a2a20;border-color:#3a2a20;color:#b9b2a5}.ac:active:not(:disabled){background:var(--ink);color:#111}
+/* sem lista: a tela do jogo e um botão grande embaixo */
+body.cel.solta #wrap{grid-template:"bar" auto "x" 1fr "tela" auto "acoes" auto "y" 1.4fr/minmax(0,1fr)}
+#acoes.varios .p{flex-basis:100%}#acoes.varios .ac:not(.p){flex:1 1 0;padding:6px 4px;font-size:18px}
+/* ---- lutando ---- */
+body.cel #pads{display:none}
+body.cel.luta #wrap{grid-template:"bar" auto "tela" auto "ajuda" auto "pads" minmax(0,1fr)/minmax(0,1fr)}
+body.cel.luta #pads{display:block;grid-area:pads;width:100%;align-self:center}
+#ajuda{grid-area:ajuda;width:100%;text-align:center;font:400 21px/1.15 'Bebas Neue',sans-serif;letter-spacing:.04em;color:#f1c40f}
+body.cel .joy{padding:0 2px;gap:6px}
+body.cel .joy .stk{width:calc(min(44vw,230px)*var(--tb))}
+body.cel .joy .arc{width:calc(min(50vw,260px)*var(--tb));max-width:54vw}
+body.canhoto .joy{flex-direction:row-reverse}
+body.cel .joy .jb{width:37%;height:37%;font-size:clamp(14px,3.9vmin,21px)}
+body.cel .joy .s1{left:0;bottom:22%}body.cel .joy .s2{left:31%;top:0}body.cel .joy .s3{right:0;bottom:24%;font-size:clamp(24px,7vmin,38px)}
+body.cel .joy .s4{left:32%;bottom:0;width:34%;height:34%;font-size:clamp(11px,2.7vmin,15px);letter-spacing:0;border-color:#EDE8DD88}
+body.cel.semgrab .s4{display:none}
+.dicaV{text-align:center;margin-top:14px;font:500 15px/1.3 'Barlow Condensed',sans-serif;color:#8a857b}
+/* duas pessoas no mesmo aparelho */
+.duo{display:flex;flex-direction:column;gap:22px}
+.dp{display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:none;border:2px solid var(--c);border-radius:16px;padding:8px;position:relative}
+.dp h4{position:absolute;top:-10px;left:50%;transform:translateX(-50%);margin:0;background:var(--bg);padding:0 8px;font:400 16px/18px 'Bebas Neue',sans-serif;color:var(--c);letter-spacing:.06em;white-space:nowrap}
+.dp .seta4{display:grid;gap:5px;grid-template:". up ." 1fr "left down right" 1fr/1fr 1fr 1fr}
+.dp .gp{display:flex;gap:6px}
+.dp .b{width:52px;height:52px;font-size:15px;padding:0;border-radius:14px}.dp .gp .b{border-radius:50%;width:56px;height:56px}.dp .b.sp{background:var(--c);border-color:var(--c);font-size:24px}
+@media (max-width:374px){.dp .b{width:44px;height:44px}.dp .gp .b{width:48px;height:48px;font-size:13px}}
+/* ---- deitado ---- */
+@media (orientation:landscape){
+ body.cel #wrap{gap:6px 10px;grid-template:"bar bar" auto "tela lista" minmax(0,1fr) "tela acoes" auto/minmax(0,44fr) minmax(0,56fr)}
+ body.cel.semtela #wrap{grid-template:"bar" auto "lista" minmax(0,1fr) "acoes" auto/minmax(0,1fr)}
+ body.cel #stage{align-self:start}
+ body.cel #barra{min-height:44px}.cb{min-height:44px}
+ body.cel.semtela #lista.linhas{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+ body.cel.semtela #lista.cartas{grid-template-columns:repeat(4,1fr)}body.cel.semtela #lista.cartas.dois{grid-template-columns:1fr 1fr}body.cel.semtela #lista.cartas.tres{grid-template-columns:repeat(3,1fr)}
+ body.cel #lista.rostos{grid-template-columns:repeat(8,1fr)}.rostos .it .tx{display:none}#acoes.varios .p{flex-basis:auto}
+ .it{min-height:52px}.ac{min-height:48px}
+ body.cel.solta #wrap{gap:6px 14px;grid-template:"bar bar" auto "tela acoes" minmax(0,1fr)/minmax(0,57fr) minmax(0,43fr)}
+ body.cel.solta #stage{align-self:center;justify-self:center;width:min(100%,calc((100vh - 72px)*var(--ar)));width:min(100%,calc((100dvh - 72px)*var(--ar)))}
+ body.cel.solta #acoes{align-self:center}body.cel.solta .ac{flex-basis:100%}body.cel.solta #acoes.varios .p{flex-basis:100%}body.cel.solta #acoes.varios .ac:not(.p){flex-basis:0;font-size:16px;letter-spacing:.02em}
+ body.cel.luta #wrap{display:block;padding:0}
+ body.cel.luta #stage{margin:0 auto;border:0;border-radius:0;width:min(100vw,177.78vh);width:min(100vw,177.78dvh)}
+ body.cel.luta #barra{position:fixed;z-index:5;width:auto;min-height:0;top:calc(6px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left))}
+ body.cel.luta #barra>:not(#esc){display:none!important}
+ body.cel.luta #esc{padding:5px 4px;font-size:15px;width:58px;min-height:52px;opacity:.92;letter-spacing:.02em}.dicaV{display:none}
+ body.cel.luta #ajuda{display:none}
+ body.cel.luta #pads{position:fixed;inset:auto 0 0 0;padding:0 calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));pointer-events:none}
+ body.cel .joy{position:static;inset:auto;padding:0;pointer-events:none;align-items:flex-end}
+ body.cel .joy .stk{width:calc(min(40vh,230px)*var(--tb));opacity:.72}
+ body.cel .joy .arc{width:calc(min(46vh,280px)*var(--tb));max-width:none;opacity:.78}
+ /* duas pessoas deitado: tela em cima, um controle de cada lado embaixo, tudo sem rolar */
+ body.cel.luta.duas #stage{width:min(100vw,calc((100vh - 78px)*1.7778));width:min(100vw,calc((100dvh - 78px)*1.7778))}
+ .duo{flex-direction:row;gap:10px;pointer-events:auto}.dp{flex:1;padding:6px 4px;gap:4px;border-radius:12px}.dp h4{display:none}
+ .dp .seta4{display:flex;gap:4px}.dp .gp{gap:4px}
+ .dp .b,.dp .gp .b{width:min(52px,6vw);height:min(52px,6vw);font-size:clamp(10px,1.55vw,14px);letter-spacing:0}
+}
+@media (orientation:landscape) and (max-aspect-ratio:21/10){body.cel.luta #barra{top:calc(15vh + env(safe-area-inset-top))}}
+/* ---- painéis por cima: pausa, controles e código ---- */
+#folha{position:fixed;inset:0;z-index:55;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+.fo{background:#160f0b;border:2px solid var(--hot);border-radius:16px;padding:14px;width:min(440px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;display:grid;gap:9px}
+.fo h3{margin:0;font:400 26px/1 'Bebas Neue',sans-serif;letter-spacing:.06em;color:var(--hot);display:flex;justify-content:space-between;align-items:center}
+.fo .ac{width:100%}.fo .ac.p{font-size:22px}
+.fo dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font:500 16px/1.25 'Barlow Condensed',sans-serif}.fo dt{font:400 17px/1.2 'Bebas Neue',sans-serif;color:#f1c40f}.fo dd{margin:0}
+.lc{display:flex;gap:7px;align-items:center;font:400 17px/1 'Bebas Neue',sans-serif;letter-spacing:.04em}.lc span{flex:1}.lc .cb.on{background:var(--hot);border-color:var(--hot);color:#111}
+@media (orientation:landscape){.fo.larga{width:min(760px,100%);grid-template-columns:1fr 1fr}.fo.larga h3,.fo.larga .ac{grid-column:1/-1}.fo.pau{grid-template-columns:1fr 1fr;width:min(600px,100%)}.fo.pau h3{grid-column:1/-1}}
+body.cel #cod{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
 </style>
 <div id="wrap">
 <div id="stage"><canvas id="c" width="640" height="360"></canvas></div>
@@ -100,7 +206,7 @@ addEventListener('keydown',e=>{if(!capt)return;e.preventDefault();e.stopImmediat
 let cfgFoco=0,cfgFim=null;
 const cfgItens=()=>[...$('cfgOps').querySelectorAll('.op'),...$('cfgEd').querySelectorAll('button:not([disabled])'),$('cfgOk')];
 function focaCfg(){const l=cfgItens();cfgFoco=(cfgFoco+l.length)%l.length;$('cfg').querySelectorAll('.foco').forEach(x=>x.classList.remove('foco'));l[cfgFoco].classList.add('foco');l[cfgFoco].scrollIntoView({block:'nearest'})}
-function abreCfg(fim){cfgFim=fim||null;zera();$('cfg').hidden=false;pintaCfg();cfgFoco=Math.max(0,cfgItens().findIndex(x=>x.classList.contains('on')));focaCfg()}
+function abreCfg(fim){if(touch)return abreToque(fim);cfgFim=fim||null;zera();$('cfg').hidden=false;pintaCfg();cfgFoco=Math.max(0,cfgItens().findIndex(x=>x.classList.contains('on')));focaCfg()}
 function fechaCfg(){$('cfg').hidden=true;capt=null;zera();const f=cfgFim;cfgFim=null;if(f)f()}
 $('cfgBtn').onclick=()=>{$('cfgBtn').blur();abreCfg()};
 $('cfgOk').onclick=$('cfgX').onclick=fechaCfg;
@@ -117,7 +223,7 @@ $('codSim').onclick=()=>fechaCod(1);$('codNao').onclick=$('codX').onclick=()=>fe
 $('cod').addEventListener('pointerdown',e=>{if(e.target===$('cod'))fechaCod(0)});
 addEventListener('keydown',e=>{if($('cod').hidden)return;e.stopImmediatePropagation(); /* aqui as letras são texto, não golpe */
  if(e.key==='Escape'){e.preventDefault();fechaCod(0)}else if(e.key==='Enter'&&(e.target===$('codIn')||e.target===document.body)){e.preventDefault();fechaCod(1)}},true);
-const painelAberto=()=>!$('cfg').hidden||!$('cod').hidden;
+const painelAberto=()=>!$('cfg').hidden||!$('cod').hidden||!!(FOLHA&&!FOLHA.dlg);
 const cv=document.getElementById('c'),G=cv.getContext('2d');let g=G;g.imageSmoothingEnabled=false;
 const ZS=1.3; // escala dos lutadores: ocupam ~metade da altura da tela, como no arcade
 const W=640,H=360,FLOOR=318;
@@ -206,7 +312,7 @@ const tec=b=>nomeT(teclas()[b]);
 const KM_V={w:[1,'up'],a:[1,'left'],s:[1,'down'],d:[1,'right'],f:[1,'punch'],g:[1,'kick'],h:[1,'special'],
  arrowleft:[2,'left'],arrowright:[2,'right'],arrowup:[2,'up'],arrowdown:[2,'down'],'1':[2,'punch'],'2':[2,'kick'],'3':[2,'special'],j:[2,'punch'],k:[2,'kick'],l:[2,'special'],enter:[1,'ok']};
 const K={},K2={},KB1={},KB2={},PH1={},PH2={};let mode=null,cel=false; // mode: 'torre' | 'vs' · cel: versus com celulares
-const BITS=['left','right','up','down','punch','kick','special','ok'];
+const BITS=['left','right','up','down','punch','kick','special','ok','esc'];
 // a cada quadro: botão apertado no teclado/toque OU no celular daquele jogador
 const PULSO={1:{},2:{}}; /* segura por alguns quadros um toque que chegou e saiu entre dois quadros */
 function pulsa(){[[1,PH1],[2,PH2]].forEach(([p,o])=>BITS.forEach(b=>{if(o[b])PULSO[p][b]=4}))}
@@ -238,23 +344,7 @@ const mapaToque=k=>{if(DLG)return({special:'ok',punch:'kick',kick:null,ok:'ok'})
 function montaPads(){
  const box=document.getElementById('pads');box.innerHTML='';
  if(cel){document.getElementById('modo').textContent='VERSUS NO CELULAR · CADA UM JOGA NO SEU APARELHO';return}
- if(touch&&mode!=='vs'){ /* jogando sozinho no celular: analógico + botões em arco, igual ao controle pelo QR */
-  const j=document.createElement('div');j.className='joy';
-  j.innerHTML='<div class="stk"><div class="nb"></div></div><button class="jb st" data-k="ok">START</button><div class="arc"><button class="jb s1" data-k="punch">SOCO<em>VOLTAR</em></button><button class="jb s2" data-k="kick">CHUTE</button><button class="jb s3" data-k="special">★&#xFE0E;<em>CONFIRMAR</em></button></div>';
-  box.appendChild(j);
-  /* nos menus: ★ confirma e SOCO volta; na luta cada botão é o golpe */
-  j.querySelectorAll('.jb').forEach(b=>{const k=b.dataset.k;let usado=null;
-   const on=e=>{e.preventDefault();usado=mapaToque(k);if(usado)aperta(KB1,usado);b.classList.add('on');if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}},
-    off=e=>{e.preventDefault();if(usado)KB1[usado]=0;usado=null;b.classList.remove('on')};
-   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
-  const sk=j.querySelector('.stk'),nb=j.querySelector('.nb');let pid=null;
-  const dir=(dx,dy)=>{const z=.32;KB1.left=dx<-z?1:0;KB1.right=dx>z?1:0;KB1.up=dy<-z-.1?1:0;KB1.down=dy>z?1:0};
-  const mv=e=>{if(e.pointerId!==pid)return;e.preventDefault();const r=sk.getBoundingClientRect(),R=r.width/2;let dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
-   nb.style.transform=`translate(${dx*R*.55}px,${dy*R*.55}px)`;dir(dx,dy)};
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;nb.style.transform='';dir(0,0)};
-  sk.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{sk.setPointerCapture(pid)}catch(_){}mv(e)});sk.addEventListener('pointermove',mv);sk.addEventListener('pointerup',up);sk.addEventListener('pointercancel',up);
-  document.getElementById('modo').textContent='ANALÓGICO MOVE · ★ CONFIRMA · SOCO VOLTA · START PAUSA · SEGURE PRA TRÁS PRA DEFENDER';
-  return}
+ if(touch)return padToque();
  for(const p of mode==='vs'?[1,2]:[1]){const t=(TECLAS[mode==='vs'?'vs':'torre'][p]);
   const d=document.createElement('div');d.className='pad';
   d.innerHTML=(mode==='vs'?'<h4>JOGADOR '+p+'</h4>':'')+'<div id="pad" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="grp">'+
@@ -359,7 +449,7 @@ const PASSOS=[
  {t:()=>'RASTEIRA: segure '+NB('down')+' + '+NB('kick'),ok:T=>T.golpe==='sweep'},
  {t:()=>'GOLPE NO AR: pule e aperte '+NB('kick'),ok:T=>T.golpe==='air'},
  {t:()=>'DEFESA: ele vai atacar, segure PARA TRÁS',ok:T=>T.defendeu,ataca:1},
- {t:()=>'AGARRÃO: '+NB('punch')+' + '+NB('kick')+' juntos, colado nele',ok:T=>C.st==='held'},
+ {t:()=>'AGARRÃO: '+NB('punch')+' + '+NB('kick')+' juntos'+(touch?' (ou AGARRAR)':'')+', colado nele',ok:T=>C.st==='held'},
  {t:()=>'ESPECIAL: aperte '+NB('special')+' com a barra cheia',ok:T=>T.esp},
  {t:()=>'AGORA DERRUBE ELE!',ok:T=>0,final:1}];
 function comecaTut(){mode='tut';cel=false;zera();prev={};prev2={};montaPads();mine=0;
@@ -998,7 +1088,8 @@ function updDlg(){const n=DLG.ops.length;
  let vai=press('ok')||press('punch');
  if(tap){const t=tap;tap=null;const i=DLG.ops.findIndex((o,i)=>t.x>=170&&t.x<=470&&t.y>=dlgY(i)&&t.y<dlgY(i)+36);if(i>=0){DLG.s=i;vai=true}}
  if(vai){const f=DLG.ops[DLG.s].f;fechaDlg();if(f)f()}else if(press('kick'))fechaDlg()}
-function drawDlg(){const n=DLG.ops.length,h=n*40+54,y=180-h/2;g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,0,W,H);
+function drawDlg(){if(CELU)return; /* no celular a pausa é uma folha com botões */
+ const n=DLG.ops.length,h=n*40+54,y=180-h/2;g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,0,W,H);
  px(ID.telha,157,y-3,326,h+6);px('#160f0b',160,y,320,h);txt(DLG.t,W/2,y+32,11,ID.telha,'center',1);
  DLG.ops.forEach((o,i)=>{const on=i===DLG.s,yy=dlgY(i);px(on?ID.telha:'#3a2a20',170,yy,300,34);px(on?'#2a140a':'#1c120c',172,yy+2,296,30);txt((on?'▶ ':'')+o.n,W/2,yy+23,7.5,on?ID.osso:ID.cinza,'center',1)});
  rodape([[touch?'':'▲▼','ESCOLHER'],[TCONF(),'CONFIRMAR','ok'],[TVOLTA(),'FECHAR','kick']])}
@@ -1006,7 +1097,7 @@ function drawDlg(){const n=DLG.ops.length,h=n*40+54,y=180-h/2;g.fillStyle='rgba(
 function largaLuta(){try{speechSynthesis.cancel()}catch(e){}
  const casa=mode==='casa';if(SALA)fechaSala();TUT=null;HI=null;maria=null;cel=false;scene='modo';mode=null;zera();montaPads();if(casa)abreTrilha(CASAS.indexOf(CASA.casa),'A CHAVE CONTINUA COM VOCÊ')}
 function abrePausa(){const sai=mode==='tut'?'SAIR DO TUTORIAL':mode==='hist'?'SAIR (PROGRESSO SALVO)':mode==='torre'?'DESISTIR DA TORRE':mode==='casa'?'VOLTAR AO MAPA':'SAIR DA LUTA';
- abreDlg('PAUSA',[{n:'CONTINUAR'},...(touch||mode==='vs'?[]:[{n:'CONTROLES',f:()=>abreCfg(abrePausa)}]),{n:sai,f:largaLuta}])}
+ abreDlg('PAUSA',[{n:'CONTINUAR'},...(touch?pausaToque():mode==='vs'?[]:[{n:'CONTROLES',f:()=>abreCfg(abrePausa)}]),{n:sai,f:largaLuta}])}
 function update(){
  if(painelAberto()){tap=null;return}
  tick++;junta();
@@ -1427,7 +1518,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-i1';
+const BUILD='2026-12-27-j1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
@@ -1935,7 +2026,8 @@ const TVOLTA=()=>touch?'SOCO':mode==='vs'?'G / K':String(tec('kick')).toUpperCas
 const TCONF=()=>touch?'★':mode==='vs'?'F / J':String(tec('punch')).toUpperCase(); /* confirmar = botão de soco (J no padrão); ENTER também vale */
 const TEXTRA=()=>String(tec('special')).toUpperCase(); /* ação extra da tela = botão de especial (L no padrão) */
 let RB=[]; /* áreas clicáveis do rodapé que está na tela: {x0,x1,a} */
-function rodape(itens,cor){px(ID.preto,0,H-24,W,24);px(ID.telha,0,H-24,W,1);
+function rodape(itens,cor){if(CELU){PE=itens.filter(i=>Array.isArray(i)&&i[2]).map(i=>({n:i[1],a:i[2]}));return} /* no celular os itens viram botões */
+ px(ID.preto,0,H-24,W,24);px(ID.telha,0,H-24,W,1);
  const its=itens.filter(Boolean),SEP='   ·   ',tx=i=>typeof i==='string'?i:(i[0]?i[0]+' ':'')+i[1],s=its.map(tx).join(SEP);
  let sz=5.6;g.font='400 '+Math.round(sz*2.1)+'px '+FONTE;while(sz>4.8&&g.measureText(s).width>W-20){sz-=.2;g.font='400 '+Math.round(sz*2.1)+'px '+FONTE}
  const med=t=>g.measureText(t).width,fonte=g.font,L=its.map(i=>med(tx(i))),sep=med(SEP);let x=(W-L.reduce((a,b)=>a+b,0)-sep*(its.length-1))/2;RB=[];
@@ -2084,7 +2176,10 @@ function abreSala(){fechaSala();salaCod=Math.random().toString(36).slice(2,8);sa
  function aplica(){if(SALA!==S)return;lePeers(S.st)}}
 function fechaSala(){if(SALA){try{SALA.peer.destroy()}catch(e){}SALA=null}CEL[1]=CEL[2]=null;for(const o of[PH1,PH2])for(const k in o)o[k]=0}
 function lePeers(st){const novo={1:st[1],2:st[2]};CEL[1]=novo[1];CEL[2]=novo[2];
- [[PH1,novo[1]],[PH2,novo[2]]].forEach(([o,c])=>BITS.forEach((b,i)=>o[b]=c&&c.ready&&(c.k>>i)&1?1:0));pulsa()}
+ [[PH1,novo[1]],[PH2,novo[2]]].forEach(([o,c])=>BITS.forEach((b,i)=>o[b]=c&&c.ready&&(c.k>>i)&1?1:0));pulsa();
+ /* ESC do controle: conta só o aperto, mesmo que o celular reenvie o botão ainda segurado */
+ for(const p of[1,2]){const on=!!(novo[p]&&novo[p].ready&&novo[p].k>>8&1);if(on&&!ESCP[p])TQ1[emLuta()?'ok':'kick']=1;ESCP[p]=on}}
+const ESCP={};
 function qr(txtq){if(QRC[txtq])return QRC[txtq];if(typeof qrcode!=='function')return null;
  const q=qrcode(0,'M');q.addData(txtq);q.make();const n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=n+8;const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,n+8,n+8);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k+4,r+4,1,1);return QRC[txtq]=c}
@@ -2222,7 +2317,7 @@ function updNivel(){const n=NIVEIS.length;if(press('left')||press('up'))NV=(NV+n
 function drawNivel(){fundoSel();g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,W,360);px(ID.preto,0,0,W,44);px(ID.telha,0,44,W,2);txt('ESCOLHA O NÍVEL',W/2,30,12,ID.osso,'center',1);
  NIVEIS.forEach((d,i)=>{const x=20+i*151,on=i===NV,cx=x+73;px(on?d.cor:'#3a2a20',x,70,146,230);px(on?'#1c120c':'#160f0b',x+3,73,140,224);
   txt(d.n,cx,102,11,on?d.cor:ID.osso,'center',1);
-  g.save();g.beginPath();g.rect(x+3,108,140,118);g.clip();g.translate(cx,222);g.scale(.6,.6);if(!on)g.globalAlpha=.45;
+  g.save();g.beginPath();g.rect(x+3,108,140,118);g.clip();g.translate(cx,222);g.scale(.6,.6);if(!on&&!touch)g.globalAlpha=.45;
   spr({noShadow:1,ch:ROSTER[(i*3+1)%N],x:0,y:0,face:1,st:on&&tick%60<34?d.st:'idle',t:6,hit:0});g.restore();
   for(let k=0;k<4;k++)px(k<=i?d.cor:'#3a2a20',cx-46+k*24,234,20,8); /* medidor de força */
   d.t.forEach((l,k)=>txt(l,cx,264+k*15,5.2,on?ID.osso:ID.cinza,'center',1))});
@@ -2240,7 +2335,7 @@ function drawFormato(){fundoSel();g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,W,
  [[1,'SINGLE','1 CONTRA 1',['Um lutador de cada lado.','Melhor de 3 rounds.']],[3,'TRIO','3 CONTRA 3',['Quem vence fica e recupera um pouco de vida.','Ganha o time que derrubar os três.']]].forEach(([f,n,sub,ls],i)=>{
   const x=30+i*295,on=f===FORM,cx=x+142;px(on?ID.telha:'#3a2a20',x,70,285,230);px(on?'#1c120c':'#160f0b',x+3,73,279,224);
   txt(n,cx,104,14,on?ID.telha:ID.osso,'center',1);txt(sub,cx,122,5.6,ID.cinza,'center',1);
-  g.save();g.beginPath();g.rect(x+3,126,279,124);g.clip();if(!on)g.globalAlpha=.45;
+  g.save();g.beginPath();g.rect(x+3,126,279,124);g.clip();if(!on&&!touch)g.globalAlpha=.45;
   for(const d of[-1,1])for(let k=f-1;k>=0;k--){g.save();g.translate(cx+d*(f===1?58:42+k*36),246);g.scale(f===1?.6:.48,f===1?.6:.48);
    spr({noShadow:1,ch:ROSTER[(k*4+(d>0?8:3))%N],x:0,y:0,face:-d,st:on&&k===0&&(tick+(d>0?30:0))%60<16?'punch':'idle',t:6,hit:0});g.restore()}
   g.restore();ls.forEach((l,k)=>txt(l,cx,268+k*15,5.2,on?ID.osso:ID.cinza,'center',1))});
@@ -3027,9 +3122,135 @@ function triSalao(){const k=CASA.casa.k,T=TRI[k];if(!TRI_SALAO[k])TRI_SALAO[k]=t
 function venceCasa(){const i=CASAS.indexOf(CASA.casa),novo=!TOK.comp.includes(CASA.ch.nome);if(novo){TOK.comp.push(CASA.ch.nome);salvaTok()}
  const todas=CASAS.every((c,k)=>triVenceu(k));abreTrilha(i,novo?(todas?'TRILHA COMPLETA! OS GUARDIÕES SÃO SEUS!':nomeDe(CASA.ch)+' LIBERADO!'):'O GUARDIÃO CAIU DE NOVO!');TR.festa=240;fala(novo?nomeDe(CASA.ch)+' liberado!':'Venceu de novo!')}
 
+/* ===== JOGO NO CELULAR =====
+   Cada tela do jogo é descrita em telaToque(): o que é a lista, o que diz o botão grande e que pedaço do desenho aparece.
+   Tela nova sem descrição também funciona: os itens clicáveis do rodape() viram botões sozinhos.
+   Nada aqui muda regra do jogo: todo botão aperta as mesmas ações do teclado (ok, kick = ESC, special). */
+var celPronto=0,OPT={tam:1,canhoto:0,vibra:1};
+const CELU=touch&&!CTRL,aciona=b=>{TQ1[b]=1},vibra=n=>{if(OPT.vibra&&navigator.vibrate)try{navigator.vibrate(n||10)}catch(_){}};
+const esc$=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lutando=()=>scene==='fight'||scene==='ko'||(scene==='hist'&&HI&&HI.etapa==='fase');
+/* o ESC do celular: na luta pausa, no resto volta uma tela, igual à tecla do computador */
+function escToque(){if(FOLHA)return fechaFolha();if(!$('cod').hidden)return fechaCod(0);if(DLG)return aciona('kick');
+ if(emLuta()||scene==='fight')return aciona('ok');if(scene==='hist'&&HI&&HI.etapa==='loja')return abrePausa();aciona('kick')}
+function trocaSom(){mudo=!mudo;if(mudo)try{speechSynthesis.cancel()}catch(e){}aviso(mudo?'SOM DESLIGADO':'SOM LIGADO','#fff')}
+/* seleção de lutador no toque: os dois retratos e os atributos; os rostos ficam na lista */
+function selToque(){fundoSel();const cpu=mode==='cpu',p2=mode==='vs'||cpu,s=sel<N?ROSTER[sel]:null,c1=step===0?s:ROSTER[mine];
+ retrato(c1,-1,ID.telha);retrato(p2&&step===1?s:null,1,'#3fa9f5');if(trio())vagasTrio();
+ const cor=step?'#3fa9f5':ID.telha,nm=s?nomeDe(s):'SORTEIO';txt(nm,W/2,100,cabe(nm,14,230),cor,'center',1);
+ if(s)[['VELOC.',s.spd/4.6],['FORÇA',s.pow/1.4],['PULO',s.jump/12],['ALCANCE',s.reach/1.35]].forEach(([n,v],k)=>{const y=126+k*36;txt(n,W/2,y+8,8,ID.osso,'center',1);px(ID.grafite,W/2-80,y+14,160,9);px(cor,W/2-80,y+14,160*Math.min(1,v),9)});
+ else txt('?',W/2,220,40,ID.osso,'center',1);
+ rodape([['',trio()&&(step||TIMES[1].length)?'DESFAZER':'VOLTAR','kick']])}
+function telaToque(){
+ const cheia=[0,0,W,H-24],vai=(p,a)=>()=>{p();aciona(a||'ok')};
+ if(lutando())return{luta:1};
+ if(scene==='title')return{tela:cheia,ok:'JOGAR',toca:1};
+ if(scene==='modo'){const d=saveLocal(),L=[];for(const m of MENU){if(m.sec){L.push({sec:m.sec});continue}
+   L.push({ic:m.ic,n:m.n,sub:m.i===6?(d?'Volta de onde você parou':'Nenhum jogo salvo: digite um código'):m.i===5?'O que cada botão faz, tamanho e som':m.i===1?'2 jogadores neste mesmo celular':m.i===2?'Em uma TV ou computador: o celular vira controle':m.i===7||m.i===8?'Você tem '+TOK.t+' tokens':TXT_MENU[m.i],f:vai(()=>modoSel=m.i)});
+   if(m.i===6&&d)L.push({ic:'🔑',n:'TENHO UM CÓDIGO',sub:'Continuar de outro aparelho',f:vai(()=>modoSel=6,'special')})}
+  return{tit:'MENU',itens:L,msg:msgMenu}}
+ if(scene==='formato')return{tit:'QUANTOS LUTAM?',tipo:'cartas dois',itens:[[1,'SINGLE','1 contra 1, melhor de 3 rounds'],[3,'TRIO','3 contra 3, quem vence fica']].map(([f,n,s],i)=>({n,sub:s,arte:[33+i*295,126,279,124],f:vai(()=>FORM=f)}))};
+ if(scene==='nivel')return{tit:'ESCOLHA O NÍVEL',tipo:'cartas',itens:NIVEIS.map((d,i)=>({n:d.n,sub:d.t.join(' '),arte:[23+i*151,108,140,118],f:vai(()=>NV=i)}))};
+ if(scene==='dif')return{tit:'ESCOLHA A TORRE',tipo:'cartas tres',itens:DK.map((k,i)=>{const d=DIFS[k],t=i>0&&!TOK.zerou.includes(DK[i-1]);return{n:d.n+(TOK.zerou.includes(k)?' ✔':''),sub:t?'🔒 Zere a '+DIFS[DK[i-1]].n+' primeiro':d.andares+' andares · '+d.tok+(d.tok>1?' tokens':' token')+' cada',tr:t,arte:[53+i*184,136,166,136],f:vai(()=>DS=i)}}),info:{txt:'Cada lutador rende no máximo '+TETO+' tokens em cada torre'}};
+ if(scene==='stage')return{tit:'ONDE VAI SER A LUTA?',tipo:'cartas',itens:STAGES.map((s,i)=>({n:s.nome,arte:[i%2?336:44,i<2?76:204,260,82],f:vai(()=>stSel=i)}))};
+ if(scene==='select'&&!cel){const s=sel<N?ROSTER[sel]:null,tm=trio()?TIMES[step+1]:[],ja=tm.includes(sel);
+  return{tit:trio()?(mode==='cpu'?'MONTE SEU TRIO':'TRIO DO JOGADOR '+(step+1))+' · '+Math.min(3,tm.length+1)+'/3':step===0?(mode==='vs'?'JOGADOR 1, ESCOLHA':'ESCOLHA SEU LUTADOR'):mode==='cpu'?'ESCOLHA O ADVERSÁRIO':'JOGADOR 2, ESCOLHA',tela:[0,46,W,250],tipo:'rostos',
+   itens:[{n:'SORTEIO',ic:'?',on:sel===N,f:()=>{sel=N}},...ROSTER.map((c,i)=>{const t=travado(c);return{n:nomeDe(c),rosto:i,pr:!!rosto(c),on:i===sel,tr:t,u:t?'🔒':tm.includes(i)?(tm.indexOf(i)+1)+'º':'',f:()=>{if(t)aviso('LIBERE NA LOJA DA DONA MARIA','#f1c40f');else sel=i}}})],
+   info:s?{nome:s.spNome,txt:s.spDesc}:{nome:'SORTEIO',txt:'O jogo escolhe por você'},ok:ja?'JÁ ESTÁ NO TIME':'ESCOLHER '+(s?nomeDe(s):'SORTEIO'),des:ja}}
+ if(scene==='maria'){const L=LOJA(),it=L[LM.sel],tem=x=>TOK.comp.includes(x.ch.nome),ch=x=>x.tipo==='casa'&&TOK.chaves.includes(x.casa.k),v=L.map(x=>tem(x)?'É SEU ✔':ch(x)?'TEM A CHAVE':'🪙 '+x.preco),falta=it.preco-TOK.t;
+  return{tit:'LOJA DA DONA MARIA',tok:'🪙 '+TOK.t,itens:L.map((x,i)=>({n:x.tipo==='casa'?'CHAVE DE '+x.casa.casa:x.ch.nome,sub:x.tipo==='casa'?(tem(x)?nomeDe(x.ch)+' já luta com você':'Vença o guardião e libere o lutador'):x.ch.spNome+': '+x.ch.spDesc,arte:[165+i%4*120,68+(i/4|0)*124,84,66],on:i===LM.sel,u:v[i],verde:tem(x)||ch(x),f:()=>{if(LM.sel!==i){LM.sel=i;LM.msg=''}}})),
+   msg:LM.msg,ok:tem(it)?'JÁ É SEU':ch(it)?'IR À TRILHA':falta>0?'FALTAM '+falta+' TOKENS':'COMPRAR POR '+it.preco,des:tem(it)||!ch(it)&&falta>0,extra:[{n:'CÓDIGO',f:()=>aciona('special')}]}}
+ if(scene==='slot')return{tit:'SORTE COM GIGANTE',tok:'🪙 '+TOK.t,tela:[0,46,W,254],extra:SL.gira?[]:[1,3,5].map(a=>({n:'APOSTAR '+a,on:SL.ap===a,f:()=>SL.ap=a})),ok:SL.gira?'GIRANDO…':'GIRAR',des:SL.gira>0||TOK.t<SL.ap,info:{txt:TOK.t<SL.ap?'Sem tokens para essa aposta. Ganhe tokens na Torre.':'Jogue com moderação: a casa ganha no fim'}};
+ if(scene==='memcard')return{tit:'CARTÃO DE MEMÓRIA',itens:[{ic:'📋',n:'COPIAR O CÓDIGO',sub:'Guarde para continuar depois',f:()=>mcAcao('copiar')},{ic:'📥',n:'CARREGAR UM CÓDIGO',sub:'Trazer o progresso de outro aparelho',f:()=>mcAcao('carregar')},{sec:'O QUE ESTÁ GUARDADO'},...resumoCartao().map(([k,v])=>({n:k,sub:v,fixo:1}))],msg:MC.msg,info:{cod:codigoBF(),txt:'Seu código: vale em qualquer aparelho'}};
+ if(scene==='trilha'){const t=i=>triVenceu(i)?'VENCIDA ✔':triChave(i)?'ABERTA':'🔒',k=triChave(TR.sel)||triVenceu(TR.sel);
+  return{tit:'TRILHA DAS CASAS',tela:[0,42,420,294],toca:1,itens:CASAS.map((c,i)=>({ic:'🗝️',n:c.casa,sub:triVenceu(i)?nomeDe(triCh(i))+' liberado':triChave(i)?'Suba e vença o guardião':'Precisa da chave da loja',on:i===TR.sel,u:t(i),verde:triChave(i)||triVenceu(i),f:()=>{TR.sel=i;TR.msg=''}})),msg:TR.msg,ok:k?'SUBIR A ESCADARIA':'PEGAR A CHAVE NA LOJA'}}
+ if(scene==='torre'){const c=ROSTER[torre[andar]];return{tela:cheia,ok:torreAnim>40?'LUTAR':'',toca:1,info:{nome:'ANDAR '+(andar+1)+' DE '+ANDARES+': '+c.nome,txt:c.spNome+' · '+c.spDesc}}}
+ if(scene==='hist'&&HI&&HI.etapa==='poema'){const p=POEMAS[HI.poema],f=FASES[HI.fase];return{tela:cheia,toca:1,info:{nome:f?'FASE '+(HI.fase+1)+' · '+f.nome+'.':'FIM DA JORNADA.',txt:(f?f.lore+' ':'')+'O Pajé diz: “'+p[0]+' '+p[1]+'” '+p[2]}}}
+ if(scene==='hist'&&HI&&HI.etapa==='abre')return{tela:cheia,toca:1,info:{nome:CASA.casa.casa+'.',txt:TRI[HI.k].lore.join(' ')+' Suba a escadaria e vença o guardião. Você tem 3 vidas.'}};
+ if(scene==='hist'&&HI&&HI.etapa==='chegada')return{tela:cheia,toca:1,info:{nome:nomeDe(CASA.ch)+':',txt:'“'+TRI[HI.k].chega+'”'}};
+ if(scene==='hist'&&HI&&HI.etapa==='loja'){const a=ITENS[HI.sel],tem=x=>HI.armas.includes(x.k),usa=x=>HI.arma===x.k||HI.eq[x.t]===x.k,tira=usa(a)&&(a.t==='escudo'||a.t==='poder');
+  return{tit:'LOJA DO BONA',tok:'R$ '+HI.moedas,itens:ITENS.map((x,i)=>({arma:x.k,n:x.n,sub:x.desc,on:i===HI.sel,u:usa(x)?'USANDO':tem(x)?'TEM':x.p?'R$ '+x.p:'GRÁTIS',verde:tem(x),f:()=>{HI.sel=i;HI.msg=''}})),msg:HI.msg||'Jogo salvo ✔',
+   ok:tira?'GUARDAR':usa(a)?'JÁ ESTÁ USANDO':tem(a)?'EQUIPAR':HI.moedas<a.p?'FALTA R$ '+(a.p-HI.moedas):'COMPRAR',des:usa(a)&&!tira||!tem(a)&&HI.moedas<a.p,extra:[{n:'PRÓXIMA FASE ›',f:()=>aciona('kick')}],sai:'PAUSA'}}
+ if(scene==='hist'&&HI&&HI.etapa==='vitoria')return{tela:cheia,ok:HI.t>150?'CONTINUAR':'',toca:1};
+ return{tela:cheia,toca:1}}
+const TXT_MENU={4:'Aventura de 1 jogador com fases e chefe',11:'História curta: suba o morro e vença o guardião',0:'Suba os andares e ganhe tokens',10:'Luta avulsa, você escolhe o nível',3:'Aprenda os golpes passo a passo',9:'Guarde ou traga seu progresso'};
+/* ---- monta e atualiza o que está na tela ---- */
+let PE=[],TELA_K='',TELA_ID='',LISTA=[],ARTES=[],FOLHA=null,DLG_V=null,semCheia=true;
+function recorta(r){const s=$('stage'),c=cv.style;s.hidden=!r;if(!r)return;s.style.setProperty('--ar',r[2]/r[3]);c.width=W/r[2]*100+'%';c.height=H/r[3]*100+'%';c.left=-r[0]/r[2]*100+'%';c.top=-r[1]/r[3]*100+'%'}
+function iconeArma(k){const o=document.createElement('canvas');o.width=o.height=52;px('#241a14',0,0,64,64);armaIcon(k,32,32,48);o.getContext('2d').drawImage(cv,0,0,64,64,0,0,52,52);return o}
+function celQuadro(){
+ const pe=PE;PE=[];const T=telaToque(),sai=pe.find(i=>i.a==='kick'),B=document.body.classList;
+ if(!T.luta&&!T.itens&&T.ok===undefined){const o=pe.find(i=>i.a==='ok');if(o)T.ok=o.n}
+ if(!T.luta&&!T.extra){const x=pe.find(i=>i.a==='special');T.extra=x?[{n:x.n,f:()=>aciona('special')}]:[]}
+ const voltar=T.luta?(scene==='ko'||trans?'':intro?(intro.t>20?'PULAR ›':''):'❚❚\uFE0E PAUSA'):T.sai?'❚❚\uFE0E PAUSA':sai?sai.n.startsWith('PAUSA')?'❚❚\uFE0E PAUSA':'‹ '+(sai.n.length>9?'VOLTAR':sai.n):'';
+ const ajuda=T.luta&&TUT&&PASSOS[TUT.i]?(TUT.bom?'BOA!':PASSOS[TUT.i].t()):'';
+ const chave=JSON.stringify([scene,mode,cel,T,voltar,ajuda,mudo,HI&&HI.etapa]);
+ if(chave!==TELA_K){TELA_K=chave;const id=scene+mode+(HI?HI.etapa:'')+step,novo=id!==TELA_ID,luta=!!T.luta,solta=!luta&&!T.itens;TELA_ID=id;
+  if(luta!==B.contains('luta')){zera();document.querySelectorAll('#pads .on').forEach(x=>x.classList.remove('on'));const n=document.querySelector('.nb');if(n)n.style.transform=''}
+  B.toggle('luta',luta);B.toggle('solta',solta);B.toggle('semtela',!luta&&!T.tela);B.toggle('duas',mode==='vs'&&!cel);B.toggle('semgrab',scene==='hist');
+  recorta(luta?[0,0,W,H]:T.tela);$('stage').style.pointerEvents=luta||T.toca?'':'none';
+  $('esc').textContent=voltar;$('esc').style.visibility=voltar?'':'hidden';$('barTit').textContent=luta?'':T.tit||'';$('barTok').textContent=T.tok||'';$('som').hidden=!(luta||scene==='title'||scene==='modo');$('cheia').hidden=$('som').hidden||semCheia;$('som').textContent=mudo?'🔇':'🔊';$('som').setAttribute('aria-label',mudo?'Ligar o som':'Desligar o som');
+  $('ajuda').textContent=ajuda;$('ajuda').hidden=!ajuda;
+  const l=$('lista'),topo=l.scrollTop;l.hidden=!T.itens||luta;$('acoes').hidden=luta;l.className=T.tipo||'linhas';l.innerHTML='';ARTES=[];
+  (luta?[]:T.itens||[]).forEach(it=>{if(it.sec){const h=document.createElement('div');h.className='sec';h.textContent=it.sec;l.appendChild(h);return}
+   const b=document.createElement(it.fixo?'div':'button');b.className='it'+(it.on?' on':'')+(it.tr?' tr':'');
+   b.innerHTML=(it.ic?'<i>'+esc$(it.ic)+'</i>':'')+'<span class="tx"><b>'+esc$(it.n)+'</b>'+(it.sub?'<small>'+esc$(it.sub)+'</small>':'')+'</span>'+(it.u?'<u'+(it.verde?' class="v"':'')+'>'+esc$(it.u)+'</u>':'');
+   let c=null;if(it.arte){c=document.createElement('canvas');c.width=it.arte[2];c.height=it.arte[3];c.style.setProperty('--a',it.arte[2]/it.arte[3]);ARTES.push([c.getContext('2d'),it.arte])}
+   else if(it.rosto!=null){c=document.createElement('canvas');c.width=c.height=64;const r=rosto(ROSTER[it.rosto]),x=c.getContext('2d');if(it.tr)x.filter=PB;if(r)x.drawImage(r,0,0,64,64)}else if(it.arma)c=iconeArma(it.arma);
+   if(c)b.prepend(c);if(it.f)b.onclick=()=>{vibra();it.f()};l.appendChild(b)});
+  if((T.itens||[]).some(i=>i.arma))draw(),PE=[]; /* os ícones usaram a tela como rascunho: redesenha */
+  l.scrollTop=novo?0:topo;
+  const a=$('acoes'),i=T.info,m=T.msg;a.className=(T.extra||[]).length>1?'varios':'';a.innerHTML=i||m?'<div id="info">'+(m?'<div class="av">'+esc$(m)+'</div>':'')+(i?(i.nome?'<b>'+esc$(i.nome)+'</b> ':'')+(i.cod?'<code>'+esc$(i.cod)+'</code>':'')+esc$(i.txt||''):'')+'</div>':'';
+  if(!luta){for(const e of T.extra){const b=document.createElement('button');b.className='ac'+(e.on?' on':'');if(e.on)b.style.cssText='border-color:#f1c40f;color:#f1c40f';b.textContent=e.n;b.onclick=()=>{vibra();e.f()};a.appendChild(b)}
+   if(T.ok){const b=document.createElement('button');b.className='ac p';b.textContent=T.ok;b.disabled=!!T.des;b.onclick=()=>{vibra();aciona('ok')};a.appendChild(b)}}}
+ for(const[x,r]of ARTES){x.imageSmoothingEnabled=false;x.drawImage(cv,...r,0,0,r[2],r[3])}
+ /* pausa e confirmações: folha com botões grandes */
+ if(DLG!==DLG_V){DLG_V=DLG;if(DLG){const d=DLG;folha('pau','<h3>'+esc$(d.t)+'</h3>'+d.ops.map((o,i)=>'<button class="ac'+(i?'':' p')+'" data-i="'+i+'">'+esc$(o.n)+'</button>').join(''),()=>aciona('kick'),b=>{d.s=+b.dataset.i;aciona('ok')})}else if(FOLHA&&FOLHA.dlg)tiraFolha()}}
+function folha(cls,html,fecha,toca){tiraFolha();const f=document.createElement('div');f.id='folha';f.innerHTML='<div class="fo '+cls+'">'+html+'</div>';
+ f.onclick=e=>{const b=e.target.closest('button');if(b){vibra();toca(b)}else if(e.target===f)fecha()};document.body.appendChild(f);FOLHA={el:f,fecha,dlg:cls==='pau'}}
+function tiraFolha(){if(FOLHA){FOLHA.el.remove();FOLHA=null}}
+function fechaFolha(){FOLHA.fecha()}
+/* ---- painel CONTROLES do celular ---- */
+function abreToque(fim){zera();const fecha=()=>{tiraFolha();zera();if(fim)fim()},op=(n,k,l)=>'<div class="lc"><span>'+n+'</span>'+l.map(([v,t])=>'<button class="cb'+(OPT[k]===v?' on':'')+'" data-k="'+k+'" data-v="'+v+'">'+t+'</button>').join('')+'</div>';
+ const pinta=()=>{folha('larga','<h3>CONTROLES<button class="cb" data-x="1" aria-label="Fechar">✕</button></h3><dl><dt>ANALÓGICO</dt><dd>Anda. Para cima pula, para baixo agacha</dd><dt>SOCO</dt><dd>Rápido, emenda combo</dd><dt>CHUTE</dt><dd>Mais forte. Com ▼ vira rasteira</dd><dt>★</dt><dd>Especial, com a barra cheia</dd><dt>AGARRAR</dt><dd>Colado no rival, fura a defesa</dd><dt>DEFENDER</dt><dd>Segure para trás</dd><dt>PAUSA</dt><dd>No alto, à esquerda. O botão voltar do Android também pausa</dd></dl><div style="display:grid;gap:9px;align-content:start">'
+  +op('BOTÕES','tam',[[.85,'P'],[1,'M'],[1.15,'G']])+op('GOLPES','canhoto',[[1,'ESQ.'],[0,'DIR.']])+op('VIBRAR','vibra',[[1,'SIM'],[0,'NÃO']])+'<div class="lc"><span>SOM</span><button class="cb'+(mudo?'':' on')+'" data-s="0">SIM</button><button class="cb'+(mudo?' on':'')+'" data-s="1">NÃO</button></div></div><button class="ac p" data-x="1">PRONTO</button>',fecha,b=>{
+  if(b.dataset.x)return fecha();if(b.dataset.s){if(mudo!==(b.dataset.s==='1'))trocaSom()}else{OPT[b.dataset.k]=+b.dataset.v;aplicaOpt();try{localStorage.setItem('rf_toque',JSON.stringify(OPT))}catch(e){}}pinta()})};pinta()}
+function aplicaOpt(){document.body.style.setProperty('--tb',OPT.tam);document.body.classList.toggle('canhoto',!!OPT.canhoto)}
+const pausaToque=()=>[{n:mudo?'LIGAR O SOM':'DESLIGAR O SOM',f:()=>{trocaSom();abrePausa()}},...(mode==='vs'?[]:[{n:'CONTROLES',f:()=>abreToque(abrePausa)}])];
+/* ---- controle na luta ---- */
+function padToque(){if(!celPronto)return;const box=$('pads');
+ const liga=(b,o,ks)=>{const on=e=>{e.preventDefault();ks.forEach(k=>aperta(o,k));b.classList.add('on');vibra()},off=e=>{e.preventDefault();ks.forEach(k=>o[k]=0);b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,off)},ks=k=>k==='grab'?['punch','kick']:[k];
+ if(mode==='vs'){box.innerHTML='<div class="duo">'+[1,2].map(p=>'<div class="dp" style="--c:'+(p===1?'#D9622B':'#3fa9f5')+'"><h4>JOGADOR '+p+'</h4><div class="seta4">'+BOT.map(([k,s,l])=>'<button class="b" style="grid-area:'+k+'" aria-label="'+l+'" data-p="'+p+'" data-k="'+k+'">'+s+'\uFE0E</button>').join('')+'</div><div class="gp">'+ATQ.map(([k,s])=>'<button class="b'+(k==='special'?' sp':'')+'" data-p="'+p+'" data-k="'+k+'">'+s+(k==='special'?'\uFE0E':'')+'</button>').join('')+'</div></div>').join('')+'</div>';
+  box.querySelectorAll('.b').forEach(b=>liga(b,b.dataset.p==='2'?KB2:KB1,[b.dataset.k]));return}
+ box.innerHTML='<div class="joy"><div class="stk"><div class="nb"></div></div><div class="arc"><button class="jb s1" data-k="punch">SOCO</button><button class="jb s2" data-k="kick">CHUTE</button><button class="jb s3" data-k="special" aria-label="Especial">★\uFE0E</button><button class="jb s4" data-k="grab">AGARRAR</button></div></div><div class="dicaV">Vire o celular para a luta ficar maior</div>';
+ box.querySelectorAll('.jb').forEach(b=>liga(b,KB1,ks(b.dataset.k)));
+ const sk=box.querySelector('.stk'),nb=box.querySelector('.nb');let pid=null;
+ const dir=(dx,dy)=>{const z=.32;KB1.left=dx<-z?1:0;KB1.right=dx>z?1:0;KB1.up=dy<-z-.1?1:0;KB1.down=dy>z?1:0};
+ const mv=e=>{if(e.pointerId!==pid)return;e.preventDefault();const r=sk.getBoundingClientRect(),R=r.width/2;let dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}nb.style.transform=`translate(${dx*R*.55}px,${dy*R*.55}px)`;dir(dx,dy)};
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;nb.style.transform='';dir(0,0)};
+ sk.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{sk.setPointerCapture(pid)}catch(_){}mv(e)});sk.addEventListener('pointermove',mv);sk.addEventListener('pointerup',up);sk.addEventListener('pointercancel',up)}
+if(CELU){
+ try{const o=JSON.parse(localStorage.getItem('rf_toque')||'null');if(o)Object.assign(OPT,o)}catch(e){}
+ document.body.classList.add('cel');const w=$('wrap'),el=(t,id,h)=>{const e=document.createElement(t);e.id=id;e.innerHTML=h||'';return e};
+ w.prepend(el('div','barra','<button class="cb" id="esc"></button><div id="barTit"></div><span id="barTok"></span><button class="cb" id="cheia" aria-label="Tela cheia">⛶</button><button class="cb" id="som"></button>'));
+ w.append(el('div','ajuda'),el('div','lista'),el('div','acoes'));
+ $('codSim').textContent='CARREGAR';$('codNao').textContent='FECHAR';
+ $('esc').onclick=()=>{vibra();escToque()};$('som').onclick=()=>{vibra();trocaSom()};
+ /* tela cheia só onde o navegador deixa (iPhone não deixa: lá vale "Adicionar à Tela de Início") */
+ const de=document.documentElement;semCheia=!(document.fullscreenEnabled&&de.requestFullscreen);
+ $('cheia').onclick=()=>{vibra();try{(document.fullscreenElement?document.exitFullscreen():de.requestFullscreen()).catch(()=>{})}catch(e){}};
+ /* botão voltar do Android = ESC, em vez de sair do jogo e perder a luta. No título ele sai normalmente */
+ let preso=0;const prende=()=>{if(preso||scene==='title')return;try{history.pushState({rf:1},'');preso=1}catch(e){}};
+ addEventListener('click',()=>setTimeout(prende,60));
+ addEventListener('popstate',()=>{if(!preso)return;preso=0;escToque();setTimeout(prende,200)});
+ /* atendeu uma ligação ou trocou de app no meio da luta: pausa sozinho */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){zera();if(emLuta()&&!painelAberto())abrePausa()}});
+ celPronto=1;aplicaOpt();montaPads()}
+
 function draw(){
  if(scene==='title')return title();
- if(scene==='select')return select();
+ if(scene==='select')return CELU&&!cel?selToque():select();
  if(scene==='stage')return stageSel();
  if(scene==='modo')return modoTela();
  if(scene==='hist')return drawHist();
@@ -3073,7 +3294,7 @@ function draw(){
 /* relógio fixo: a lógica roda sempre a 60 passos por segundo, mesmo que a tela desenhe a 30 (TV, notebook fraco) */
 let ultT=0,acum=0;const PASSO=1000/60;
 function loop(ts){if(CTRL)return;ts=ts||performance.now();if(!ultT)ultT=ts;acum+=Math.min(ts-ultT,250);ultT=ts;
- let n=0;while(acum>=PASSO&&n<5){update();acum-=PASSO;n++}if(n===5)acum=0;RB=[];draw();if(DLG){RB=[];drawDlg()}drawAviso();requestAnimationFrame(loop)}
+ let n=0;while(acum>=PASSO&&n<5){update();acum-=PASSO;n++}if(n===5)acum=0;RB=[];draw();if(DLG){RB=[];drawDlg()}drawAviso();if(CELU)celQuadro();requestAnimationFrame(loop)}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{STAGES.forEach(st=>{const cg=st.c.getContext('2d');cg.clearRect(0,0,W,H);st.draw(cg);const h=document.createElement('canvas');h.width=W/2;h.height=H/2;h.getContext('2d').drawImage(st.c,0,0,W/2,H/2);cg.imageSmoothingEnabled=false;cg.clearRect(0,0,W,H);cg.drawImage(h,0,0,W,H)});loop()});
 
 /* ===== CONTROLE NO CELULAR =====
@@ -3114,6 +3335,7 @@ function controle(){
  .k.on{background:#EDE8DD;color:#111;transform:translateY(3px);box-shadow:0 2px 0 #000}
  .k.soco{left:0;bottom:8%}.k.chute{left:30%;top:0}.k.sp{right:0;bottom:22%;background:${cor};border-color:${cor};color:#111;font-size:clamp(24px,7vh,38px)}
  .k em{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;font-style:normal;font-size:12px;color:#8a857b;white-space:nowrap;letter-spacing:.06em}
+ .k.soco{bottom:22%}.k.ag{left:33%;bottom:0;width:32%;height:32%;font-size:clamp(11px,2.9vmin,15px)}.k.sp em{top:auto;bottom:11%;margin:0;color:#111;font-size:13px}#okb{white-space:nowrap}
  .k.on em{color:#8a857b}
  #dica{position:absolute;left:0;right:0;top:calc(60px + env(safe-area-inset-top));text-align:center;font:600 11px/1.35 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:#8a857b;padding:0 30%}
  #okb{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;height:auto;border-radius:24px;padding:10px 26px;font-size:20px;background:#EDE8DD;color:#111;border:0;box-shadow:0 4px 0 #000}
@@ -3129,8 +3351,8 @@ function controle(){
   #okb{bottom:calc(4vh + env(safe-area-inset-bottom))}
   #dica{top:calc(64px + env(safe-area-inset-top));padding:0 8%;font-size:12px}
   .k{font-size:14px}.k.sp{font-size:30px}
-  #topo{top:calc(14px + env(safe-area-inset-top))}#est2{top:auto;bottom:calc(4vh + 12px + env(safe-area-inset-bottom))}}
- @media (orientation:landscape){#grid{grid-auto-rows:calc((62vw - 80px)/6)}#pick{flex-direction:row}#prev{height:auto;width:38%;flex-direction:column;justify-content:center}#prev canvas{width:100%;height:55%}#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}`;
+  #topo{top:calc(14px + env(safe-area-inset-top))}#est2{top:auto;left:0;right:0;text-align:center;bottom:calc(6px + env(safe-area-inset-bottom))}}
+ @media (orientation:landscape){#grid{grid-auto-rows:calc((62vw - 80px)/6)}#pick{display:grid;grid-template:minmax(0,1fr) auto/34% minmax(0,1fr)}#prev{grid-row:1/3;height:auto;width:auto;min-height:0;flex-direction:column;justify-content:center}#prev canvas{width:100%;height:55%}#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}`;
  document.head.appendChild(st);
  /* sem zoom nem rolagem no controle: duplo toque e pinça no iPhone desmontavam os botões */
  const zz=document.createElement('style');zz.textContent='html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;height:100%}*{-webkit-tap-highlight-color:transparent}';document.head.appendChild(zz);
@@ -3145,9 +3367,9 @@ function controle(){
  <div id="pad2"><span id="est2">● AO VIVO</span>
  <div id="topo"><canvas id="mini" width="64" height="64"></canvas><b><small>VOCÊ É</small><span id="quem"></span></b><button class="sm" id="troca">TROCAR</button></div>
  <div id="stick"><span class="seta" style="left:50%;top:4%;transform:translateX(-50%)">▲&#xFE0E;</span><span class="seta" style="left:50%;bottom:4%;transform:translateX(-50%)">▼&#xFE0E;</span><span class="seta" style="left:5%;top:50%;transform:translateY(-50%)">◀&#xFE0E;</span><span class="seta" style="right:5%;top:50%;transform:translateY(-50%)">▶&#xFE0E;</span><div id="nub"></div></div>
- <div id="btns"><button class="k soco" data-k="punch">SOCO<em>VOLTAR</em></button><button class="k chute" data-k="kick">CHUTE</button><button class="k sp" data-k="special">★&#xFE0E;<em>CONFIRMAR</em></button></div>
- <div id="dica">NOS MENUS: ANALÓGICO ESCOLHE · ★ CONFIRMA · SOCO VOLTA &nbsp;|&nbsp; NA LUTA: SEGURE PRA TRÁS PRA DEFENDER · BAIXO+CHUTE = RASTEIRA · SOCO+CHUTE = AGARRÃO</div>
- <button class="k" id="okb" data-k="ok">START · OK</button>
+ <div id="btns"><button class="k soco" data-k="punch">SOCO</button><button class="k chute" data-k="kick">CHUTE</button><button class="k sp" data-k="special">★&#xFE0E;<em>OK</em></button><button class="k ag" data-k="grab">AGARRAR</button></div>
+ <div id="dica">NOS MENUS: ANALÓGICO ESCOLHE · ★ CONFIRMA &nbsp;|&nbsp; NA LUTA: SEGURE PRA TRÁS PRA DEFENDER · BAIXO+CHUTE = RASTEIRA · AGARRAR FURA A DEFESA</div>
+ <button class="k" id="okb" data-k="esc">❚❚&#xFE0E; PAUSA · VOLTAR</button>
  </div></div>`;
  document.body.appendChild(d);
  const $=i=>document.getElementById(i);let escolha=0,pronto=false,bits=0,R=null;
@@ -3168,10 +3390,10 @@ function controle(){
  $('ok').onclick=()=>{if(tri){if(timeC.length<3)return;escolha=timeC[0]}pronto=true;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); /* iPad/iPhone: sem tela cheia (no iPad ela bagunça o toque) */
  if(!ios)try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>0 /* sem travar orientação: joga em pé ou deitado */).catch(()=>{})}catch(_){};envia({pick:valor(),ready:true,k:0});$('pick').style.display='none';$('pad2').style.display='block';d.querySelector('h1').style.display='none';
   $('quem').textContent=(tri?'TRIO · ':'')+(escolha<N?ROSTER[escolha].nome:'ALEATÓRIO');const mc=$('mini').getContext('2d');mc.clearRect(0,0,64,64);const r=escolha<N&&rosto(ROSTER[escolha]);if(r)mc.drawImage(r,0,0)};
- $('troca').onclick=()=>{pronto=false;bits=0;envia({ready:false,k:0});$('pick').style.display='flex';$('pad2').style.display='none';d.querySelector('h1').style.display='flex';try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}};
- d.querySelectorAll('.k[data-k]').forEach(b=>{const i=BITS.indexOf(b.dataset.k);
-  const on=e=>{e.preventDefault();bits|=1<<i;b.classList.add('on');envia({k:bits});if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}},
-   off=e=>{e.preventDefault();bits&=~(1<<i);b.classList.remove('on');envia({k:bits})};
+ $('troca').onclick=()=>{pronto=false;bits=0;envia({ready:false,k:0});$('pick').style.display='';$('pad2').style.display='none';d.querySelector('h1').style.display='flex';try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}};
+ d.querySelectorAll('.k[data-k]').forEach(b=>{const m=(b.dataset.k==='grab'?['punch','kick']:[b.dataset.k]).reduce((a,k)=>a|1<<BITS.indexOf(k),0);
+  const on=e=>{e.preventDefault();bits|=m;b.classList.add('on');envia({k:bits});if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}},
+   off=e=>{e.preventDefault();bits&=~m;b.classList.remove('on');envia({k:bits})};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
  (function(){const sk=$('stick'),nub=$('nub'),DIR=['left','right','up','down'].map(k=>BITS.indexOf(k));let pid=null;
   const aplica=(dx,dy)=>{let m=0;const z=.32;if(dx<-z)m|=1<<DIR[0];if(dx>z)m|=1<<DIR[1];if(dy<-z-.1)m|=1<<DIR[2];if(dy>z)m|=1<<DIR[3];
