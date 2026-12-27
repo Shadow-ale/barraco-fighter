@@ -129,55 +129,55 @@ const W=640,H=360,FLOOR=318;
 /* alturas reais de referência: Giga 1,98 m (sy 1.10) · Xandão 1,80 m (sy 1.00) · Castor 1,68 m (sy 0.85: a pose dele é agachada) */
 const M=o=>({sx:1,sy:1,spd:3.2,jump:9.5,pow:1,reach:1,armor:0,combo:2,acc:[],hair:'curto',cabelo:'#111',calca:'#2b2b2b',...o});
 const ROSTER=[
- M({nome:'XANDÃO',tipo:'EQUILIBRADO',sy:0.97,pele:'#d9a070',roupa:'#141414',calca:'#141414',acc:['boneTras','barba'],cabelo:'#1a1008',
+ M({nome:'XANDÃO',tipo:'EQUILIBRADO',pow:1.1,sy:0.97,pele:'#d9a070',roupa:'#141414',calca:'#141414',acc:['boneTras','barba'],cabelo:'#1a1008',
    sp:'chuva',pose:'grito',spNome:'XEQUE-MATE',spDesc:'Peças de xadrez caem do céu no rival'}),
- M({nome:'GIGA',tipo:'TANQUE',sx:1.18,sy:1.07,spd:2,jump:7.5,pow:1.4,reach:1.1,armor:1,combo:1,gordo:1,pele:'#c98e64',roupa:'#8e1b1b',calca:'#2a3d5c',
+ M({nome:'GIGA',tipo:'TANQUE',sx:1.18,sy:1.07,spd:2,jump:7.5,pow:1.15,reach:1.1,armor:1,combo:1,gordo:1,pele:'#c98e64',roupa:'#8e1b1b',calca:'#2a3d5c',
    sp:'proj',pt:'futebol',spNome:'PASSE DE QUARTERBACK',spDesc:'Bola oval em curva pelo ar'}),
- M({nome:'CALTINHO',tipo:'EQUILIBRADO',pele:'#c99a6e',roupa:'#1a1a1a',hair:'topete',cabelo:'#2a1a10',acc:['reggae'],
+ M({nome:'CALTINHO',tipo:'EQUILIBRADO',pow:.9,pele:'#c99a6e',roupa:'#1a1a1a',hair:'topete',cabelo:'#2a1a10',acc:['reggae'],
    sp:'quiro',spNome:'QUIROPRAXIA',spDesc:'Agarra de longe e estrala pescoço, braço ou perna'}),
- M({nome:'GUSTAVO',tipo:'VELOZ',sx:0.94,sy:0.94,spd:4.4,jump:11,pow:.8,reach:.9,pele:'#f3dcc8',roupa:'#111',calca:'#333',hair:'emo',
-   sp:'proj',pt:'dog',spNome:'BORDER COLLIE',spDesc:'O cachorro corre e tromba no rival'}),
- M({nome:'GUARA',tipo:'EQUILIBRADO',sx:0.89,pele:'#f1d0b0',roupa:'#2e86de',calca:'#111',hair:'calvo',cabelo:'#6b4a2a',acc:['short','folhas'],
+ M({nome:'GUSTAVO',tipo:'VELOZ',sx:0.94,sy:0.94,spd:4.4,jump:11,pow:1.15,reach:.9,pele:'#f3dcc8',roupa:'#111',calca:'#333',hair:'emo',
+   sp:'matilha',spNome:'LOGAN E CAMARO',spDesc:'Assobia e dois lobos gigantes pulam no rival'}),
+ M({nome:'GUARA',tipo:'EQUILIBRADO',pow:1.2,sx:0.89,pele:'#f1d0b0',roupa:'#2e86de',calca:'#111',hair:'calvo',cabelo:'#6b4a2a',acc:['short','folhas'],
    sp:'fake',spNome:'FINGIR DE MORTO',spDesc:'Desmaia; quem chegar perto leva soco'}),
- M({nome:'PATRICK',tipo:'PESADO',sx:1.02,sy:1.03,spd:2.4,jump:8.5,pow:1.2,armor:1,combo:1,gordo:1,pele:'#f7b9b0',roupa:'#ff6fae',calca:'#ff6fae',acc:['bigode','semcamisa','short'],
+ M({nome:'PATRICK',tipo:'PESADO',sx:1.02,sy:1.03,spd:2.4,jump:8.5,pow:1.05,armor:1,combo:1,gordo:1,pele:'#f7b9b0',roupa:'#ff6fae',calca:'#ff6fae',acc:['bigode','semcamisa','short'],
    sp:'dive',spNome:'BALEIA BELUGA',spDesc:'Mergulha no chão e sai de bundada'}),
- M({nome:'NABA',tipo:'ALCANCE',sx:0.98,sy:1.02,spd:3.4,reach:1.3,combo:3,pow:.9,pele:'#f1d0b0',roupa:'#d35400',acc:['oculos','regata','basquete'],
+ M({nome:'NABA',tipo:'ALCANCE',sx:0.98,sy:1.02,spd:3.4,reach:1.3,combo:3,pow:.85,pele:'#f1d0b0',roupa:'#d35400',acc:['oculos','regata','basquete'],
    sp:'dunk',spNome:'ENTERRADA',spDesc:'Salta e enterra a bola no rival'}),
- M({nome:'CASTOR',tipo:'VELOZ',sx:0.92,sy:0.9,spd:4.4,jump:11,pow:1.1,reach:.85,pele:'#d9a070',roupa:'#8e5a2b',calca:'#2a3d5c',acc:['dentes','bigode'],
+ M({nome:'CASTOR',tipo:'VELOZ',sx:0.92,sy:0.9,spd:4.4,jump:11,pow:1,reach:.85,pele:'#d9a070',roupa:'#8e5a2b',calca:'#2a3d5c',acc:['dentes','bigode'],
    sp:'pounce',spNome:'DENTADA',spDesc:'Acerte 3 dentadas e vira Castor Guerreiro'}),
- M({nome:'PAPITO',tipo:'ALCANCE',sx:0.93,sy:1.05,spd:3,jump:9,pow:1.15,reach:1.2,combo:1,pele:'#f2c6a8',roupa:'#5b3a29',hair:'careca',cabelo:'#c8862a',acc:['viking'],
+ M({nome:'PAPITO',tipo:'ALCANCE',sx:0.93,sy:1.05,spd:3,jump:9,pow:1.1,reach:1.2,combo:1,pele:'#f2c6a8',roupa:'#5b3a29',hair:'careca',cabelo:'#c8862a',acc:['viking'],
    sp:'headbutt',spNome:'MEGA CABEÇADA',spDesc:'Joga a cabeça para trás e avança com a careca'}),
- M({nome:'LUB',tipo:'VELOZ',fem:1,sx:0.93,sy:0.94,spd:4.4,jump:11,pow:.8,reach:.85,pele:'#f3e4de',roupa:'#1a1a1a',calca:'#1a1a1a',hair:'longoF',cabelo:'#0d0d0d',acc:['oculos','gotica'],
-   sp:'proj',pt:'poneis',count:2,gap:14,spNome:'TROPA DE PÔNEIS',spDesc:'Pôneis rosa correm pelo chão'}),
- M({nome:'TORU',tipo:'EQUILIBRADO',pele:'#f3d2a8',roupa:'#1f4e9a',calca:'#e8e8e8',
+ M({nome:'LUB',tipo:'VELOZ',fem:1,sx:0.93,sy:0.94,spd:4.4,jump:11,pow:1.2,reach:.85,pele:'#f3e4de',roupa:'#1a1a1a',calca:'#1a1a1a',hair:'longoF',cabelo:'#0d0d0d',acc:['oculos','gotica'],
+   sp:'unicornio',spNome:'UNICÓRNIO ROSA',spDesc:'Monta no unicórnio e atropela o rival'}),
+ M({nome:'TORU',tipo:'EQUILIBRADO',pow:1.1,pele:'#f3d2a8',roupa:'#1f4e9a',calca:'#e8e8e8',
    sp:'proj',pt:'baseball',delay:10,pose:'taco',spNome:'HOME RUN',spDesc:'Rebate a bola de beisebol no rival'}),
- M({nome:'WILL',tipo:'TANQUE',sx:1.06,sy:1.06,spd:2.8,jump:8.5,pow:1.25,reach:1.1,armor:1,pele:'#8a5a3a',roupa:'#2c3e50',
+ M({nome:'WILL',tipo:'TANQUE',sx:1.06,sy:1.06,spd:2.8,jump:8.5,pow:1.1,reach:1.1,armor:1,pele:'#8a5a3a',roupa:'#2c3e50',
    sp:'wall',spNome:'MURALHA',spDesc:'Ergue uma muralha que bloqueia tudo'}),
- M({nome:'NIEBAS',tipo:'ALCANCE',sx:1.02,sy:1.07,spd:3.6,jump:10,reach:1.2,combo:3,pele:'#f2c6a8',roupa:'#16a085',hair:'topete',cabelo:'#c0392b',acc:['barba'],
+ M({nome:'NIEBAS',tipo:'ALCANCE',pow:.95,sx:1.02,sy:1.07,spd:3.6,jump:10,reach:1.2,combo:3,pele:'#f2c6a8',roupa:'#16a085',hair:'topete',cabelo:'#c0392b',acc:['barba'],
    sp:'ssj',spNome:'FÚRIA VERMELHA',spDesc:'Grita, fica vermelho e taca 3 joysticks'}),
- M({nome:'BENEGOL',tipo:'EQUILIBRADO',pele:'#f1d0b0',roupa:'#f4f4f4',acc:['tricolor'],hair:'cacheado',cabelo:'#3a2214',
+ M({nome:'BENEGOL',tipo:'EQUILIBRADO',pow:1.1,pele:'#f1d0b0',roupa:'#f4f4f4',acc:['tricolor'],hair:'cacheado',cabelo:'#3a2214',
    sp:'proj',pt:'bola',delay:8,pose:'chute',spNome:'CHUTE DE BICO',spDesc:'Chuta uma bola que vai quicando'}),
- M({nome:'PINGU',tipo:'EQUILIBRADO',pele:'#e0b088',roupa:'#1a1a1a',hair:'longo',cabelo:'#3a2214',acc:['barba','heroi'],
+ M({nome:'PINGU',tipo:'EQUILIBRADO',pow:1.05,pele:'#e0b088',roupa:'#1a1a1a',hair:'longo',cabelo:'#3a2214',acc:['barba','heroi'],
    sp:'proj',pt:'tijolo',count:2,gap:10,spNome:'TIJOLADA',spDesc:'Acerte 3 tijolos e vira pinguim'}),
  M({nome:'BONA',tipo:'TANQUE',sx:0.9,sy:0.9,spd:2.8,jump:8.5,pow:1.1,armor:1,reach:.9,combo:2,pele:'#e3a77c',roupa:'#c8b48a',calca:'#c8b48a',hair:'curto',cabelo:'#141010',acc:['barba','semcamisa','short'],
    sp:'soneca',spNome:'SONECA',spDesc:'Toca a flauta verde, dorme e recupera a vida (2x por luta)'}),
- M({nome:'PAJÉ',tipo:'ALCANCE',sx:1,sy:0.97,spd:3,reach:1.2,pele:'#d9a070',roupa:'#6e6e6e',calca:'#4a4a4a',hair:'longo',cabelo:'#5a5a5a',acc:['barba'],
+ M({nome:'PAJÉ',tipo:'ALCANCE',pow:1.05,sx:1,sy:0.97,spd:3,reach:1.2,pele:'#d9a070',roupa:'#6e6e6e',calca:'#4a4a4a',hair:'longo',cabelo:'#5a5a5a',acc:['barba'],
    sp:'wall',spNome:'SORRISO BLINDADO',spDesc:'Os dentes crescem e viram um escudo'}),
- M({nome:'PELADO',tipo:'EQUILIBRADO',sx:0.94,pele:'#e0b088',acc:['pelado'],
+ M({nome:'PELADO',tipo:'EQUILIBRADO',pow:1.1,sx:0.94,pele:'#e0b088',acc:['pelado'],
    sp:'proj',pt:'vaso',spNome:'VASO DE PLANTA',spDesc:'Arremessa vasos com plantas'}),
- M({ex:1,nome:'BIRCA',tipo:'VELOZ',sx:0.95,sy:0.97,spd:4.2,jump:10.5,pow:.9,pele:'#e3b48a',roupa:'#1f7a4d',calca:'#1c1c1c',hair:'curto',cabelo:'#2a1a10',
+ M({ex:1,nome:'BIRCA',tipo:'VELOZ',sx:0.95,sy:0.97,spd:4.2,jump:10.5,pow:.95,pele:'#e3b48a',roupa:'#1f7a4d',calca:'#1c1c1c',hair:'curto',cabelo:'#2a1a10',
    sp:'ninja',spNome:'DEDADA NINJA',spDesc:'Some na fumaça e aparece nas costas do rival'}),
  M({ex:1,nome:'RAFÃO',tipo:'ALCANCE',sx:0.96,sy:1,spd:3.4,reach:1.2,pele:'#e3b48a',roupa:'#f4f4f4',calca:'#c8b48a',hair:'cacheado',cabelo:'#3a2214',acc:['barba'],
    sp:'proj',pt:'onda',spNome:'PALESTRA',spDesc:'Fala tão alto que a onda de som empurra o rival'}),
- M({ex:1,nome:'VETERA',tipo:'VELOZ',sx:0.96,sy:1,spd:4.2,jump:10.5,pele:'#d9a070',roupa:'#111',calca:'#1c1c1c',hair:'curto',cabelo:'#1a1008',acc:['barba'],
+ M({ex:1,nome:'VETERA',tipo:'VELOZ',pow:1.1,sx:0.96,sy:1,spd:4.2,jump:10.5,pele:'#d9a070',roupa:'#111',calca:'#1c1c1c',hair:'curto',cabelo:'#1a1008',acc:['barba'],
    sp:'dj',spNome:'REMIX DO VETERA',spDesc:'Remixa na mesa de DJ e as notas voam no rival'}),
- M({ex:1,nome:'PINTOLA',tipo:'VELOZ',sx:0.94,sy:0.94,spd:4,pele:'#f1d0b0',roupa:'#c9b48a',calca:'#23283a',hair:'curto',cabelo:'#2a1a10',
+ M({ex:1,nome:'PINTOLA',tipo:'VELOZ',pow:1.1,sx:0.94,sy:0.94,spd:4,pele:'#f1d0b0',roupa:'#c9b48a',calca:'#23283a',hair:'curto',cabelo:'#2a1a10',
    sp:'chuva',spNome:'CHUVA DE CHINELOS',spDesc:'Chinelos caem do céu em cima do rival'}),
- M({ex:1,ouro:1,nome:'MICHEL',tipo:'TANQUE',sx:1.08,sy:1.05,spd:2.6,pow:1.35,armor:1,pele:'#d9a070',roupa:'#d4a017',calca:'#b8860b',hair:'curto',cabelo:'#111',
+ M({ex:1,ouro:1,nome:'MICHEL',tipo:'TANQUE',sx:1.08,sy:1.05,spd:2.6,pow:1.05,armor:1,pele:'#d9a070',roupa:'#d4a017',calca:'#b8860b',hair:'curto',cabelo:'#111',
    sp:'dashback',spNome:'GIRO DO TOURO',spDesc:'Dá a volta em um piscar de olhos e aparece atrás do rival'}),
- M({ex:1,ouro:1,nome:'MINEIRO',tipo:'VELOZ',sx:1,spd:4,jump:10.5,pow:1.15,pele:'#e3b48a',roupa:'#d4a017',calca:'#b8860b',hair:'cacheado',cabelo:'#6b3a1a',
+ M({ex:1,ouro:1,nome:'MINEIRO',tipo:'VELOZ',sx:1,spd:4,jump:10.5,pow:1.35,pele:'#e3b48a',roupa:'#d4a017',calca:'#b8860b',hair:'cacheado',cabelo:'#6b3a1a',
    sp:'amarra',spNome:'LAÇO DE MINAS',spDesc:'Amarra o rival e deixa ele 2 segundos no chão'}),
- M({ex:1,ouro:1,nome:'JORGE OURO',rot:'JORGE',tipo:'EQUILIBRADO',pow:1.2,armor:1,pele:'#c98e64',roupa:'#d4a017',calca:'#b8860b',hair:'careca',cabelo:'#111',acc:['bigode'],
+ M({ex:1,ouro:1,nome:'JORGE OURO',rot:'JORGE',tipo:'EQUILIBRADO',pow:1.15,armor:1,pele:'#c98e64',roupa:'#d4a017',calca:'#b8860b',hair:'careca',cabelo:'#111',acc:['bigode'],
    sp:'olhachuva',spNome:'OLHA A CHUVA',spDesc:'Segura o guarda-chuva, grita e um raio cai no rival'})
 ];
 const N=ROSTER.length;
@@ -311,7 +311,7 @@ function startFight(){
  if(mode==='cpu'){C.cpu=true;C.lv=NIVEIS[NV].lv}
  round=1;newRound()}
 function newRound(){
- for(const[f,x,d]of[[P,170,1],[C,470,-1]])Object.assign(f,{force:null,x,y:FLOOR,vy:0,hp:100,st:'idle',t:0,hit:0,face:d,dash:0,cn:0,air:null,dive:0,ssj:0,red:0,wind:0,hb:0,pend:null,blk:0,combo:0,mem:null,sonecas:0,
+ for(const[f,x,d]of[[P,170,1],[C,470,-1]])Object.assign(f,{force:null,x,y:FLOOR,vy:0,hp:100,st:'idle',t:0,hit:0,face:d,dash:0,cn:0,air:null,dive:0,ssj:0,red:0,wind:0,hb:0,pend:null,blk:0,combo:0,mem:null,tonto:0,soq:null,sonecas:0,
   pinguim:0,guerreiro:0,baq:0,dj:0,ent:null,entPose:null,some:0}); /* transformação acaba no fim do round: no próximo todos voltam ao normal, com a contagem zerada */
  trans=null;
  projs=[];fx=[];walls=[];timer=99;scene='fight';maria={x:-40,t:0,txt:'ROUND '+round,fala:round===3?'ÚLTIMO ROUND!':'LUTEM!'};msgT=0;
@@ -321,7 +321,7 @@ const FRASES={
  'XANDÃO':['Já calculei 12 jogadas à frente.','Xeque-mate em três golpes.'],
  'GIGA':['Vai achando que dente nasce igual cabelo.'],
  'CALTINHO':['Relaxa... vai ser rapidinho.','Paz e amor. Depois do round.'],
- 'GUSTAVO':['O 13 vai te pegar!'],
+ 'GUSTAVO':['Logan! Camaro! Pega!'],
  'GUARA':['Esse chinelo já voltou sozinho de longe.','Tô de chinelo e ainda te alcanço.'],
  'PATRICK':['Vou sumir do chão e aparecer no teu pé.','Hoje o buraco é mais embaixo.'],
  'NABA':['Daqui eu já te alcanço.','Óculos no lugar. Pode vir.'],
@@ -382,7 +382,7 @@ const VITORIA={
  'XANDÃO':['Falei que era xeque-mate.','Calculado. Do primeiro ao último golpe.'],
  'GIGA':['Avisei que dente não nasce igual cabelo.','Touchdown no meio da cara!'],
  'CALTINHO':['Viu? Rapidinho. Agora relaxa.','Paz e amor... e porrada.'],
- 'GUSTAVO':['O 13 pegou!','Bom garoto, Treze!'],
+ 'GUSTAVO':['Logan e Camaro pegaram!','Bons garotos, Logan e Camaro!'],
  'GUARA':['Achou que eu tava morto, né?','Levanta... se conseguir.'],
  'PATRICK':['Sumi e apareci na tua cara.','O buraco era mais embaixo.'],
  'NABA':['Te alcancei de longe.','Nem precisei tirar os óculos.'],
@@ -464,6 +464,10 @@ const SOM={
 /* batida, buzina, motor, coro e torcida: tudo sintetizado aqui, nenhuma gravação ou música existente */
 const EM=(s,f)=>setTimeout(()=>{if(scene==='fight')f()},s*1000);
 SOM.remix=()=>{for(let i=0;i<5;i++)EM(i*.22,()=>tom(150,42,.14,'sine',.38));for(let i=0;i<5;i++)EM(.11+i*.22,()=>ruido(.04,.16,6500));[196,196,294,233,262,349,294,392].forEach((n,i)=>EM(i*.13,()=>tom(n,n*.99,.1,'square',.07)));[.05,.5,.94].forEach(x=>EM(x,()=>{tom(900,200,.07,'sawtooth',.07);EM(.08,()=>tom(250,1000,.07,'sawtooth',.07))}))};
+SOM.assobio=()=>{tom(1500,2300,.16,'sine',.16);EM(.22,()=>tom(1700,2700,.2,'sine',.16));EM(.42,()=>tom(2700,1500,.16,'sine',.12))};
+SOM.latido=i=>{for(const x of[0,.15])EM(x,()=>{tom(i?430:340,i?210:160,.08,'sawtooth',.2);ruido(.05,.2,1500)})};
+SOM.relincho=()=>{for(let i=0;i<9;i++)EM(i*.05,()=>tom(1150-i*70+(i%2?150:0),950-i*70,.05,'sawtooth',.1))};
+SOM.casco=()=>{for(const x of[0,.06,.13])EM(x,()=>{ruido(.03,.35,700);tom(120,60,.04,'sine',.25)})};
 SOM.buzina=()=>{for(const x of[0,.2])EM(x,()=>{tom(415,410,.13,'square',.09);tom(523,518,.13,'square',.07)})};
 SOM.motor=()=>{for(let i=0;i<14;i++)EM(i*.055,()=>tom(70+i*2,48,.06,'sawtooth',.1))};
 SOM.coro=()=>{for(const[n,x]of[[262,0],[330,.12],[392,.24],[523,.36]])EM(x,()=>tom(n,n*1.002,1.1,'triangle',.09))};
@@ -475,9 +479,9 @@ function fala(t){if(!t)return;vozAte=performance.now()+600+String(t).length*70;i
 let pausa=0; // congelamento no acerto (hitstop)
 // projéteis: vx velocidade · vy/g arco · chao = corre pelo chão · big = não dá pra abaixar · quica · curva = persegue · cresce
 const PJ={
- chinelo:{vx:6,vy:-1.5,g:.05,spin:1},futebol:{vx:3.2,vy:-7,g:.22,curva:1,spin:1},baseball:{vx:10,vy:0,g:0,spin:1},
+ chinelo:{vx:6,vy:-1.5,g:.05,spin:1},futebol:{vx:4,vy:-2.5,g:.08,curva:1,spin:1},baseball:{vx:10,vy:0,g:0,spin:1},
  controle:{vx:8,vy:0,g:0,spin:1},poneis:{vx:5,chao:1,big:1},som:{vx:5,vy:0,g:0,big:1,dmg:12},
- tijolo:{vx:6.8,vy:-2.6,g:.16,spin:1,dmg:9},fumaca:{vx:2.4,vy:0,g:0,big:1,cresce:1,vida:170,dmg:10},dog:{vx:6.5,chao:1},bola:{vx:7,vy:-3,g:.35,quica:1,spin:1},vaso:{vx:4.5,vy:-5,g:.2,spin:1},
+ tijolo:{vx:6.8,vy:-2.6,g:.16,spin:1,dmg:9},fumaca:{vx:2.4,vy:0,g:0,big:1,cresce:1,vida:170,dmg:10},dog:{vx:6.5,chao:1},bola:{vx:7,vy:-3,g:.35,quica:1,spin:1},vaso:{vx:4.5,vy:-3.5,g:.12,spin:1},
  onda:{vx:4.6,vy:0,g:0,big:1,dmg:9,empurra:55,vida:130},nota:{vx:6.4,vy:0,g:0,dmg:3}
 };
 function fire(f,pt){const p=PJ[pt],c=f.ch;
@@ -488,11 +492,80 @@ function fire(f,pt){const p=PJ[pt],c=f.ch;
 const CLIMA={k:0,alvo:0,raio:0,x:0,seed:1,clarao:0};
 const escS=f=>178*f.ch.sy/((SMETA[KEY[f.ch.nome]+'_idle']||{h:154}).h); // pixel do sprite -> pixel da tela
 const maoEm=(f,dx,up)=>[f.x+f.face*dx*escS(f),f.y-up*escS(f)];
-function acabaCena(f){const c=f.cena;f.cena=null;f.qd=null;f.capota=0;if(!c)return;const o=other(f);if(o.preso>0){o.preso=0;o.qd=null;o.capota=0;if(o.st==='hurt')o.st='idle'}if(c.k==='chuva')CLIMA.alvo=0;if(c.k==='ninja'){f.alfa=0;f.noShadow=0;o.noShadow=0;if(o.y<FLOOR&&o.st==='idle')o.vy=0}}
+function acabaCena(f){const c=f.cena;f.cena=null;f.qd=null;f.capota=0;if(!c)return;const o=other(f);if(o.preso>0){o.preso=0;o.qd=null;o.capota=0;if(o.st==='hurt')o.st='idle'}if(c.k==='chuva')CLIMA.alvo=0;if(c.k==='uni'){f.alfa=0;f.noShadow=0;soltaUni(c)}if(c.k==='ninja'){f.alfa=0;f.noShadow=0;o.noShadow=0;if(o.y<FLOOR&&o.st==='idle')o.vy=0}}
 function prende(o,qd){o.preso=3;o.blk=0;o.st='hurt';o.t=3;o.qd=qd||null;o.charge=0;o.dash=0;o.air=null;o.wind=0;o.pend=null}
 function passoCena(f,o){const c=f.cena,t=++c.t;f.t=99;f.blk=0;c.fn(f,o,c,t);if(f.cena)grav(f)}
 /* MICHEL: dispara, corre em volta do rival (passa na frente e por trás dele), freia nas costas e bate */
+const TONTO=16; /* quadros em que o rival fica de costas depois do Giro do Touro */
 const CORRE=['r1','r4','r3','r2','r5'];
+/* LUB: chama o unicórnio, pula em cima, ele empina e os dois atropelam o rival.
+   Fuga: pular por cima, defender (ele freia e ela fica aberta) ou acertar a Lub antes da arrancada. */
+const UNI={dano:24,monta:20,sai:28,vel:9.5,frente:54,alto:27}; /* frente: do corpo dela até o peito do unicórnio; alto: pés acima disso passam por cima */
+let UNISOLTO=null; /* unicórnio que segue sozinho depois que ela desce */
+function soltaUni(c){if(c.foi||c.ux===undefined)return;c.foi=1;UNISOLTO={x:c.ux,d:c.d,t:0}}
+function cenaLub(f,o){
+ const d=Math.sign(o.x-f.x)||f.face;UNISOLTO=null;
+ f.cena={k:'uni',t:0,d,ux:f.x-d*342,v:0,fase:0,fn:(f,o,c,t)=>{
+  f.face=d;
+  if(t<UNI.monta){ /* ele chega por trás e ela pula em cima */
+   c.ux+=d*18;f.qd=t<8?'win':'air';if(t===2){SOM.pulo();fala('Unicórnio!')}
+   if(t>=8){const k=(t-8)/12;f.y=FLOOR-Math.sin(k*Math.PI*.62)*92;f.vy=-.5;f.noShadow=1}
+   if(t%4===0)fx.push({k:'dust',x:c.ux-d*40,y:FLOOR,t:10});return}
+  if(!c.fase){c.fase=1;c.ux=f.x;f.y=FLOOR;f.vy=0}
+  if(c.fase<4){f.alfa=.001;f.noShadow=1}
+  if(t<UNI.sai){if(t===UNI.monta+1){SOM.relincho();pop(f.x,f.y-232,'UNICÓRNIO!','#ff8ccf')}return}
+  if(c.fase===1){c.fase=2;c.v=5}
+  if(c.fase===2){ /* arrancada */
+   c.v=Math.min(UNI.vel,c.v+.8);const x=f.x+d*c.v,mur=walls.find(w=>w.o!==f&&(w.x-f.x)*d>0&&(w.x-x)*d<74);
+   if(!mur)f.x=x;c.ux=f.x;if(t%3===0)fx.push({k:'dust',x:f.x-d*60,y:FLOOR,t:12});if(t%7===0)SOM.casco();
+   const p=(o.x-f.x)*d;
+   if(!c.pego&&p<UNI.frente+corpo(o)&&p>-26&&o.y>FLOOR-UNI.alto&&!(o.inv>0)&&!(o.dive>0)&&o.st!=='down'){
+    const hp=o.hp,def=o.blk;c.pego=1;c.p=t;dmg(o,UNI.dano*pw(f),f,0,f.x);
+    if(def&&o.st==='block'){c.fase=3;c.p=t;SOM.relincho();o.x=Math.max(34,Math.min(W-34,o.x+d*26));return}
+    if(o.hp<hp){if(o.hp>0){o.st='down';o.t=54;o.vy=-8.5}pop(o.x,o.y-190*o.ch.sy,'ATROPELOU!','#ff8ccf');shake=14;pausa=9;SOM.casco()}}
+   if(mur){c.fase=3;c.p=t;shake=5;SOM.defesa();return}
+   if(!c.pego&&p<-90&&!c.erro){c.erro=1;c.p=t}
+   if((c.pego||c.erro)&&t>c.p+12||f.x<46&&d<0||f.x>W-46&&d>0||t>130){if(!c.pego)pop(f.x,f.y-215,'ERROU!','#fff');c.fase=4;c.p=t}
+   return}
+  if(c.fase===3){if(t<c.p+8)f.x=Math.max(34,Math.min(W-34,f.x-d*3));c.ux=f.x;if(t>c.p+14){c.fase=4;c.p=t}return} /* defenderam: ele freia empinando */
+  /* desce: ele segue embora e ela fica aberta um instante */
+  if(t===c.p+1){soltaUni(c);f.alfa=0;f.noShadow=0}
+  const k=(t-c.p)/14;f.qd=k<1?'air':'idle';f.y=k<1?FLOOR-70*(1-k*k):FLOOR;f.vy=k<1?-.5:0;if(t===c.p+14)fx.push({k:'dust',x:f.x,y:FLOOR,t:10});
+  if(t>c.p+(c.pego&&o.st!=='block'?17:26)){acabaCena(f);f.st='idle'}
+ }}}
+function sombraEm(x,r){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,FLOOR+1,r,6,0,0,7);g.fill()}
+function drawUni(f){const c=f.cena;if(!c||c.k!=='uni'||c.foi||c.ux===undefined)return;const n=Math.floor(c.t/3)%3,gal=Math.abs(Math.sin(c.t/3))*5;
+ const emp=c.fase&&c.t<UNI.sai||c.fase===3,nm=emp?'uni_emp':c.fase?['uni_g1','uni_g2','uni_g3'][n]:['uni_s1','uni_s2'][n%2];if(!imgOk(nm))return;
+ if(c.t>2)arcoiris(c.ux-c.d*(emp?70:96),c.d,c.fase===2?Math.min(300,(c.t-UNI.sai)*16+60):c.fase?70:190,c.t);
+ sombraEm(c.ux,emp?62:104);solta(nm,c.ux,FLOOR+2-(emp?0:gal),SMETA[nm].h,c.d);
+}
+/* rastro de arco-íris em ondas, preso no rabo do unicórnio, com purpurina que nasce e some devagar (sem piscar) */
+const IRIS=['#ff4d5e','#ff9a3c','#ffe14d','#5fe08a','#4fc3ff','#7a7bff','#d07bff'];
+function arcoiris(x,d,L,t){g.save();for(let i=0;i<L;i+=4){const k=i/L,y=FLOOR-118+Math.sin(i*.05+t*.16)*(3+k*7);g.globalAlpha=k<.55?.95:.95*(1-(k-.55)/.45);IRIS.forEach((c,n)=>{g.fillStyle=c;g.fillRect(Math.round(x-d*i)-2,Math.round(y+n*8),4,8)})}
+ for(let i=0;i<14;i++){const v=(t/34+i*.37)%1,px0=x+d*(110-((i*53)%Math.max(60,L+150))),py=FLOOR-40-(i*37)%120-v*10,r=Math.round(Math.sin(v*Math.PI)*4);if(r<1)continue;g.globalAlpha=Math.sin(v*Math.PI)*.9;g.fillStyle=i%3?'#fff':'#ffe97a';g.fillRect(Math.round(px0)-r,Math.round(py),r*2+1,1);g.fillRect(Math.round(px0),Math.round(py)-r,1,r*2+1);g.fillRect(Math.round(px0)-1,Math.round(py)-1,3,3)}
+ g.restore()}
+const uniTras=f=>{const o=other(f);return f.cena.k==='uni'&&!f.cena.pego&&o.y<FLOOR-20}; /* quem pula por cima aparece na frente */
+function drawUniSolto(){const u=UNISOLTO;if(!u)return;if(scene==='fight'&&!DLG&&!pausa||scene==='ko'){u.x+=u.d*8;u.t++}if(u.x<-440&&u.d<0||u.x>W+440&&u.d>0){UNISOLTO=null;return}
+ const nm=Math.floor(u.t/4)%2?'uni_s2':'uni_s1';if(!imgOk(nm))return;g.save();arcoiris(u.x-u.d*96,u.d,300,u.t);sombraEm(u.x,104);solta(nm,u.x,FLOOR+2-Math.abs(Math.sin(u.t/3))*5,SMETA[nm].h,u.d);g.restore()}
+/* GUSTAVO: assobia, Logan e depois Camaro, dois lobos gigantes, vêm correndo por trás dele e saltam alto no rival.
+   Fuga: abaixar (passam por cima) ou defender. Pular é ruim: eles pegam no ar. Interromper o assobio cancela quem ainda não saiu. */
+const CAO={dano:8,vel:9,sai:[16,29],salto:178,vy:-10.6,g:.55,chao:66,perto:105}; /* chao: altura do meio do corpo correndo; perto: focinho encosta no rival */
+function cenaGustavo(f,o){
+ f.cena={k:'matilha',t:0,d:Math.sign(o.x-f.x)||f.face,fn:(f,o,c,t)=>{
+  f.face=c.d;f.qd=temQ(f,'as')?'as':'special';if(t===3){SOM.assobio();pop(f.x,f.y-176,'FIU-FIUU!','#fff')}
+  const i=CAO.sai.indexOf(t);if(i>=0){projs.push({pt:'cao',nm:i?'c':'l',o:f,x:Math.max(-150,Math.min(W+150,f.x-c.d*150)),y:FLOOR-CAO.chao,vx:c.d*CAO.vel,vy:0,g:0,chao:1,r:0,age:0,dmg:CAO.dano,fim:i});SOM.latido(i)}
+  if(t>=34){acabaCena(f);f.st='idle'}
+ }}}
+function passoCao(q){const t=other(q.o),d=Math.sign(q.vx),p=(t.x-q.x)*d;
+ if(!q.pulou&&!q.fez&&p<CAO.salto&&p>-10){q.pulou=1;q.vy=CAO.vy;q.g=CAO.g;SOM.vento();if(q.fim)SOM.latido(1)}
+ if(q.g){q.vy+=q.g;q.y+=q.vy;if(q.y>=FLOOR-CAO.chao&&q.vy>0){q.y=FLOOR-CAO.chao;q.vy=0;q.g=0;q.fez=1}}
+ if(q.fez||t.dive||t.st==='down'||t.inv>0||t.st==='held')return;
+ const c=t.y-50*t.ch.sy*ZS;
+ if(q.pulou&&p<CAO.perto&&p>-20&&Math.abs(q.y-c)<125&&!(t.st==='crouch'&&q.y<t.y-84)){
+  q.fez=1;q.vy=-1.5;q.vx*=.8;const def=t.blk;t.notaLeve=!q.fim;dmg(t,q.dmg*pw(q.o),q.o,0,t.x-d*20);t.notaLeve=0; /* o primeiro só balança; o segundo derruba */
+  if(!(def&&t.st==='block')){pop(t.x,t.y-(q.fim?226:190)*t.ch.sy,q.fim?'CAMARO!':'LOGAN!',q.fim?'#f2b04a':'#cfd6de');if(q.fim&&t.hp>0&&t.st==='hurt'){t.st='down';t.t=46;t.vy=-5;t.hit=0;SOM.queda()}}}}
+function drawCao(nm,x,y,d,vy,age,esc){const n=vy||Math.floor(age/5)%2?2:1,k='uni_'+nm+n+(nm==='l'&&d<0?'e':'');if(!imgOk(k))return; /* olhando para a esquerda, os olhos do Logan são os do outro lado do rosto */
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(d*(esc||1),esc||1);g.rotate(Math.max(-.4,Math.min(.4,(vy||0)*.035)));g.imageSmoothingEnabled=false;const m=SMETA[k];g.drawImage(SPR[k],-m.ax,-m.h/2);g.restore()}
 function cenaMichel(f,o){
  const d=Math.sign(o.x-f.x)||f.face,pega=o.y>=FLOOR-5&&!(o.inv>0)&&!(o.dive>0)&&o.st!=='down';
  f.cena={k:'volta',t:0,d,pega,dist:0,fase:0,a:0,rast:[],fn:(f,o,c,t)=>{
@@ -520,10 +593,9 @@ function cenaMichel(f,o){
   if(c.fase===2){ /* freia atrás do rival */
    const k=t-c.f2;prende(o,'idle');o.face=-d;f.qd='freia';f.face=d;f.x+=d*Math.max(0,5-k*.6);c.prof=.4;fx.push({k:'dust',x:f.x+d*22,y:FLOOR,t:11});
    if(k===1)SOM.defesa();if(k>=10){c.fase=3;c.f3=t}return}
-  const k=t-c.f3;c.prof=.4;f.face=-d; /* vira e acerta pelas costas */
-  if(k<=7){f.qd=k<3?'idle':k<6&&temQ(f,'pwind')?'pwind':temQ(f,'pm')?'pm':'idle';prende(o,'idle');o.face=-d}
-  else if(k===8){f.qd='punch';f.x-=d*16;o.preso=0;o.qd=null;dmg(o,13*pw(f),f);shake=9;pop(o.x,o.y-200,'GIRO DO TOURO!','#f1c40f');{const h=fx.filter(w=>w.k==='hit').pop();if(h)h.y=o.y-128}}
-  else{f.qd=k<19?'punch':k<22&&temQ(f,'pm')?'pm':'idle';if(k>26){acabaCena(f);f.st='idle'}}
+  const k=t-c.f3;c.prof=.4;f.face=-d; /* vira para as costas do rival */
+  if(k<=7){f.qd='idle';prende(o,'idle');o.face=-d}
+  else{acabaCena(f);f.st='idle';o.st='hurt';o.t=o.tonto=TONTO;o.face=-d;pop(o.x,o.y-200,'GIRO DO TOURO!','#f1c40f')} /* não tira vida: o rival fica tonto, de costas, e dá para emendar um golpe */
  }}}
 /* BIRCA: joga a bomba de fumaça, some, aparece agachado nas costas do rival e a dedada, de baixo para cima, manda ele para o alto, de traseiro para cima */
 const FUMO=[]; // bolas de fumaça da cena: nascem juntas, incham, sobem e somem
@@ -595,7 +667,7 @@ function cenaMineiro(f,o){
   if(t<=118){ /* corre a corda: cada nó é uma volta a mais */
    const k=(t-70)%12;if(t<76){f.x+=d*2.6}f.qd=k<6?'a1':'a2';
    if(k===6){c.n++;o.amarraN=c.n;SOM.defesa();shake=3;o.trem=5;fx.push({k:'dust',x:o.x,y:FLOOR,t:10})}return}
-  if(t===119){o.hp=Math.max(0,o.hp-6*(f.cpu?pw(f)/1.15:1));o.combo=0;f.score+=600;pop(o.x,o.y-90,'AMARRADO!','#f1c40f');SOM.especial()}
+  if(t===119){o.hp=Math.max(0,o.hp-14*(f.cpu?pw(f)/1.15:1));o.combo=0;f.score+=600;pop(o.x,o.y-90,'AMARRADO!','#f1c40f');SOM.especial()}
   f.qd='win';if(t>=136){acabaCena(f);f.st='idle';o.st='down';o.t=95;o.amarrado=95;o.amarraN=4;o.qd=null}
  }}}
 /* JORGE: saca o guarda-chuva, abre, grita para o céu e o raio cai */
@@ -603,10 +675,10 @@ function cenaJorge(f,o){
  f.cena={k:'chuva',t:0,fn:(f,o,c,t)=>{
   if(t<=8)f.qd='s1';else if(t<=16)f.qd='s2';else if(t<=24){f.qd='s3';if(t===17){SOM.vento();CLIMA.alvo=1}}
   else if(t<=52){f.qd=['s4','s4b','s4c','s4b'][Math.floor(t/5)%4];if(t===26){pop(f.x,f.y-196*f.ch.sy,'OLHA A CHUVA!','#9ff');fala('Olha a chuva!');SOM.especial();shake=4}
-   if(t>=40){if(t===40)CLIMA.x=o.x;CLIMA.mira=1}} /* a mira trava no chão: dá para fugir */
+   if(t>=28){if(t===28)CLIMA.x=o.x;CLIMA.mira=1}} /* a mira trava no chão: dá para fugir */
   else if(t<=80){f.qd='special';
    if(t===54){CLIMA.mira=0;CLIMA.raio=20;CLIMA.clarao=4;SOM.ko();shake=14;
-    if(o.hp>0&&!(o.dive>0)&&Math.abs(o.x-CLIMA.x)<58){c.pego=1;prende(o,'ch');o.eletro=24;pausa=8}else pop(CLIMA.x,FLOOR-90,'ERROU!','#fff')}
+    if(o.hp>0&&!(o.dive>0)&&Math.abs(o.x-CLIMA.x)<50){c.pego=1;prende(o,'ch');o.eletro=24;pausa=8}else pop(CLIMA.x,FLOOR-90,'ERROU!','#fff')}
    if(c.pego&&t<76){prende(o,temQ(o,'ch')?'ch':'hurt');o.eletro=Math.max(2,76-t);o.trem=2+t%2;if(t%5===0){SOM.defesa();shake=Math.max(shake,3)}
     if(t%2)for(let i=0;i<2;i++)fx.push({k:'faisca',x:o.x+(rnd(t*3+i)-.5)*96,y:o.y-16-rnd(t+i*7)*150,t:6})}
    if(c.pego&&t===76){c.pego=0;o.preso=0;o.qd=null;o.st='idle';dmg(o,18*pw(f),{...f,air:1});o.eletro=8;shake=9;pausa=5}}
@@ -654,6 +726,7 @@ function cenaAtras(f,o){const c=f.cena;if(!c)return;
   if(t<=30){const[hx,hy]=maoEm(f,-28,140);corda(oval(hx,hy-26,58,13,Math.PI,Math.PI*2,Math.sin(t/3)*.12),1)}}}
 const aperto=t=>{const k=Math.min(1,(t-40)/8);return[52-26*k,15-7*k]};
 function cenaFrente(f,o){const c=f.cena;if(!c)return;
+ if(c.k==='uni'&&c.fase&&!uniTras(f))drawUni(f);
  if(c.k==='volta'&&c.fase===1)arcos(o,1);
  if(c.k!=='laco')return;const t=c.t,d=f.face;
  if(t<=30){const m=maoEm(f,-28,140),gi=Math.sin(t/3)*.12,a=t*.62;corda(oval(m[0],m[1]-26,58,13,0,Math.PI,gi),1);const n=[m[0]+Math.cos(a)*56,m[1]-26+Math.sin(a)*12];corda(curva(m,n,-4),1);
@@ -680,6 +753,8 @@ function special(f){
   case 'headbutt':f.wind=10;f.hb=1;f.t=30;break;
   case 'dashback':cenaMichel(f,o);break;
   case 'olhachuva':cenaJorge(f,o);break;
+  case 'unicornio':cenaLub(f,o);break;
+  case 'matilha':cenaGustavo(f,o);break;
   case 'ninja':cenaBirca(f,o);break;
   case 'pounce':f.vy=-8.5;f.air={dmg:15,vx:6.5,s:'NHAC!'};f.t=60;break;
   case 'dunk':f.vy=-12.5;f.air={dmg:16,vx:Math.min(6,Math.abs(o.x-f.x)/45),s:'DUNK!'};f.t=60;break;
@@ -701,7 +776,7 @@ function special(f){
 function act(f,inp){
  const c=f.ch,o=other(f);
  if(f.hit>0)f.hit--;else f.combo=0; // sem empurrão ao apanhar
- if(f.trem>0)f.trem--;if(f.inv>0)f.inv--;if(f.pouso>0)f.pouso--;
+ if(f.trem>0)f.trem--;if(f.tonto>0)f.tonto--;if(f.inv>0)f.inv--;if(f.pouso>0)f.pouso--;
  if(f.cena){if(f.st!=='special')acabaCena(f);else return passoCena(f,o)}
  if(f.preso>0){f.preso--;f.blk=0;f.st='hurt';f.t=3;if(!f.preso){f.qd=null;f.capota=0;f.st='idle'}return grav(f)}
  if(f.st==='held'){f.blk=0;const a=o;f.x=a.x+a.face*(corpo(a)+corpo(f)-6);f.face=-a.face;f.trem=2;if(a.st!=='grab'){f.st='idle'}return grav(f)}
@@ -761,7 +836,7 @@ const pw=f=>f.ch.pow*(f.pinguim?1.45:f.guerreiro?1.25:1)*(f.cpu?.78+.42*(f.lv||0
 // Guará levanta do 'morto' com um gancho pulando (shoryuken) e lança o rival pro alto
 function contra(f,o){f.st='punch';f.t=26;f.done=1;f.face=o.x>f.x?1:-1;f.vy=-10.5;f.upper=26;
  pop(f.x,f.y-100,'SURPRESA!','#D9622B');dmg(o,20*pw(f),f);
- if(o.hp>0){o.st='down';o.t=60;o.vy=-9;o.x+=f.face*30}shake=10;pausa=6}
+ if(o.hp>0){o.st='down';o.t=60;o.vy=-9;o.x=Math.max(30,Math.min(W-30,o.x+f.face*30))}shake=10;pausa=6}
 function hits(a,b){
  if(b.dive>0||b.st==='down'||b.inv>0)return; // debaixo da terra, caído ou levantando
  const m=MOV[a.st];if(!m||a.done)return;
@@ -783,7 +858,7 @@ function hits(a,b){
 function dmg(b,d,a,leve,sx){
  if(b.pinguim&&Math.random()<.35)falaPinguim(b);else if(a&&a.pinguim&&Math.random()<.25)falaPinguim(a);
  if(TUT&&mode==='tut'&&a===P)TUT.golpe=P.st==='air'||P.y<FLOOR-10?'air':P.st;
- if(b.st==='fake'){contra(b,a);return}
+ if(b.st==='fake'&&sx===undefined&&Math.abs(a.x-b.x)<150){contra(b,a);return} /* projétil e golpe de longe não dão contra-ataque */
  if(b.pinguim)d*=.65;if(b.guerreiro)d*=.8; /* escudo do guerreiro segura o tranco */
  if(b.boss)d*=.8; // chefão da torre aguenta mais
  // defesa: só vale para golpe que vem pela frente
@@ -825,23 +900,49 @@ function arremessa(a,b){
 /* ===== IA DA MÁQUINA =====
    c.lv vai de 0 (fácil) a 1 (chefão) e controla: tempo de reação, chance de defender,
    de punir erro, de usar o especial na distância certa e de emendar combo. */
+/* CHUTE REPETIDO: do 3º chute ou rasteira seguidos em diante, a máquina defende e devolve.
+   n = quantos chutes ela espera; base e ganho = chance de reagir em cada chute (base + ganho x nível; o Fácil fica em zero) */
+const CHUTE={n:3,base:-.45,ganho:1.35};
+function leChute(c,p){
+ const q=c.chq||(c.chq={n:0,u:'',t:0,k:0}),ch=s=>s==='kick'||s==='sweep';
+ if(ch(p.st)&&!ch(q.u)){q.n++;q.t=90;q.k=Math.random()<CHUTE.base+CHUTE.ganho*(c.lv===undefined?.5:c.lv)}
+ else if(['punch','air','special','grab','block','jump'].includes(p.st)||--q.t<=0)q.n=0; /* variou o golpe: esquece */
+ q.u=p.st;
+ if(q.n<CHUTE.n||!q.k||c.y<FLOOR||p.st==='down'||p.inv>0||(c.hit&&c.st!=='block'))return null;
+ const ad=Math.abs(p.x-c.x),cc=corpo(c)+corpo(p),alc=r=>cc+(r-26)*ZS,volta=p.x>c.x?'left':'right';
+ if(!ch(p.st))return null;
+ if(!p.done&&p.t>=MOV[p.st].a[1])return ad<alc(MOV[p.st].r)*p.ch.reach+30?(p.st==='sweep'?{down:1,[volta]:1}:{[volta]:1}):null; /* o pé ainda vem: defende (rasteira, agachado) */
+ return ad<=cc+13?{grab:1}:ad<cc+(MOV.kick.r-26)*ZS*c.ch.reach-2?{kick:1}:{[p.x>c.x?'right':'left']:1}} /* já passou: devolve */
 function ai(c,p){
+ const rc=leChute(c,p);
+ const sq=c.soq||(c.soq={n:0,u:'',t:0,k:0}); /* socos seguidos do rival, sem misturar outro golpe */
+ if(p.st==='punch'&&sq.u!=='punch'){sq.n++;sq.t=90;sq.k=Math.random()<.15+.75*(c.lv===undefined?.5:c.lv)}
+ else if(['kick','sweep','air','special','crouch','grab'].includes(p.st)||--sq.t<=0)sq.n=0;
+ sq.u=p.st;
+ if(sq.n>=4&&sq.k&&!c.hit&&c.y>=FLOOR&&p.st!=='down')return Math.abs(p.x-c.x)<=corpo(c)+corpo(p)+13?{grab:1}:{[p.x>c.x?'left':'right']:1};
+ if(rc)return rc;
  const lv=c.lv===undefined?.5:c.lv,d=p.x-c.x,ad=Math.abs(d),ch=c.ch,R=Math.random,
   vai=d>0?'right':'left',volta=d>0?'left':'right',alc=corpo(c)+corpo(p)+18*ZS*ch.reach;
  if(c.hit&&c.st!=='block')return {};
+ if(p.tonto>0&&ch.sp==='dashback'&&c.st==='idle'&&R()<.06+.24*lv)return{[R()<.5?'kick':'punch']:1}; /* aproveita o rival tonto */
  const m=c.mem||(c.mem={t:0,i:{}});
  // entre decisões só segura a direção (não repete o golpe); emenda combo se for esperta
  if(--m.t>0){const h={};for(const k of['left','right','up','down'])if(m.i[k])h[k]=1;
   if(c.st==='punch'&&c.cn<ch.combo&&R()<.08+.35*lv)h.punch=1;return h}
  m.t=Math.round(13-9*lv+R()*4); // reação: ~0,3 s no fácil, ~0,1 s no chefão
  const i={},fim=()=>(m.i=i,i);
- const sp=c.pinguim?'dash':ch.sp,dist=['proj','chuva','ssj','dj'].includes(sp);
+ const sp=c.pinguim?'dash':ch.sp,dist=['proj','chuva','ssj','dj','matilha'].includes(sp);
  // armadilhas do rival (Guará fingindo, Patrick embaixo da terra): mantém distância
  if(p.st==='fake'||p.dive>0){if(ad<150)i[volta]=1;else if(!c.cd&&dist&&R()<lv)i.special=1;return fim()}
+ // Lub no unicórnio: acerta antes da arrancada, se estiver colado; depois pula por cima ou defende
+ if(p.cena&&p.cena.k==='uni'&&!p.cena.foi&&p.cena.fase<3){const u=p.cena;
+  if(u.t<UNI.sai-4){if(ad<alc+14&&R()<.15+.6*lv){i.kick=1;return fim()}}
+  else if((c.x-p.x)*u.d>0&&ad<205&&R()<.2+.7*lv){if(R()<.55){i.up=1;i[vai]=1}else i[volta]=1;return fim()}}
  // projétil vindo na direção dela
- const vem=projs.filter(q=>q.o!==c&&!(q.wait>0)&&(q.cai?Math.abs(q.x-c.x)<45:Math.sign(c.x-q.x)===Math.sign(q.vx)&&Math.abs(q.x-c.x)<150));
+ const vem=projs.filter(q=>q.o!==c&&!(q.wait>0)&&(q.cai?Math.abs(q.x-c.x)<45:Math.sign(c.x-q.x)===Math.sign(q.vx)&&!q.fez&&Math.abs(q.x-c.x)<(q.pt==='cao'?205:150)));
  if(vem.length&&R()<.25+.7*lv){const q=vem[0];
-  if(q.cai)i[c.x>q.x?'right':'left']=1;        // sai de baixo da peça
+  if(q.pt==='cao'){if(R()<.55)i.down=1;else i[volta]=1} // cachorros: abaixa ou defende, nunca pula
+  else if(q.cai)i[c.x>q.x?'right':'left']=1;        // sai de baixo da peça
   else if(sp==='wall'&&!c.cd)i.special=1;
   else if(q.chao||q.big){i.up=1;i[vai]=1}       // pula por cima
   else if(R()<.5)i.down=1;                        // abaixa
@@ -858,7 +959,7 @@ function ai(c,p){
  if((p.st==='punch'||p.st==='kick'||p.st==='special')&&p.t<9&&ad<alc+25&&R()<.2+.6*lv){i.punch=1;return fim()}
  // especial na distância certa para cada tipo
  if(!c.cd&&c.y>=FLOOR){
-  const ok=dist?ad>150:sp==='olhachuva'?ad<220:sp==='dashback'?(ad>120&&ad<320):sp==='ninja'?(ad>90&&p.y>=FLOOR-5&&p.st!=='down'):sp==='wall'?ad<130:sp==='quiro'?ad<150:sp==='fake'?(ad<170&&p.st==='walk'):sp==='soneca'?(c.hp<45&&ad>150&&(c.sonecas||0)<2):sp==='dive'?ad>100:(ad>80&&ad<240);
+  const ok=dist?ad>150:sp==='olhachuva'?ad<220:sp==='dashback'?(ad>120&&ad<320):sp==='ninja'?(ad>90&&p.y>=FLOOR-5&&p.st!=='down'):sp==='unicornio'?(ad>190&&ad<440&&p.st!=='down'&&p.y>=FLOOR-5):sp==='wall'?ad<130:sp==='quiro'?ad<150:sp==='fake'?(ad<170&&p.st==='walk'):sp==='soneca'?(c.hp<65&&(ad>150||p.st==='down'&&p.t>20)&&(c.sonecas||0)<2):sp==='dive'?ad>100:(ad>80&&ad<240);
   if(ok&&R()<.1+.4*lv){i.special=1;return fim()}}
  // posicionamento + troca de golpes
  if(ad>alc+12){i[vai]=1;if(ad>220&&R()<.03+.06*lv)i.up=1}
@@ -989,7 +1090,7 @@ function update(){
    act(P,ent(K,prev));
    act(C,mode==='vs'?ent(K2,prev2):mode==='tut'&&TUT&&!(PASSOS[TUT.i]&&PASSOS[TUT.i].ataca&&!TUT.bom)?{}:mode==='tut'&&Math.abs(C.x-P.x)>80?{[C.x>P.x?'left':'right']:1}:mode==='tut'?{punch:tick%40===0}:ai(C,P));
    if(mode==='tut')passoTut();
-   for(const f of[P,C])if(!f.dash&&!f.air&&!f.dive&&!f.cena&&!f.preso&&f.st!=='fake')f.face=other(f).x>f.x?1:-1;
+   for(const f of[P,C])if(!f.dash&&!f.air&&!f.dive&&!f.cena&&!f.preso&&!(f.tonto>0&&f.st==='hurt')&&f.st!=='fake')f.face=other(f).x>f.x?1:-1;
    // corpos não se atravessam, mas ninguém empurra ninguém: quem anda para cima do rival só para
    const bund=f=>f.air&&f.ch.sp==='dive';
    if(!P.cena&&!C.cena&&!P.dive&&!C.dive&&!bund(P)&&!bund(C)&&P.st!=='fake'&&C.st!=='fake'){const gap=corpo(P)+corpo(C);
@@ -998,19 +1099,19 @@ function update(){
      if(Math.sign(C.x-oxC)===Math.sign(P.x-C.x))C.x=oxC;
      if(Math.abs(P.x-C.x)<gap){/* no canto, os dois são afastados para dentro da tela */const m=Math.max(30+gap/2,Math.min(W-30-gap/2,(P.x+C.x)/2)),sd=P.x<C.x?-1:1;P.x=m+sd*gap/2;C.x=m-sd*gap/2}}}
    // muralha: ninguém atravessa por baixo dela
-   walls.forEach(w=>{w.age++;w.t--;for(const f of[P,C]){if(f.dive||f.y<FLOOR-95)continue;if(Math.abs(f.x-w.x)<26){const s=Math.sign(f.x-w.x)||-w.o.face;f.x=w.x+s*26}}});
+   walls.forEach(w=>{w.age++;w.t--;for(const f of[P,C]){if(f.dive||f.y<FLOOR-95)continue;if(Math.abs(f.x-w.x)<26){const s=Math.sign(f.x-w.x)||-w.o.face;f.x=Math.max(30,Math.min(W-30,w.x+s*26))}}});
    walls=walls.filter(w=>w.t>0);
    hits(P,C);hits(C,P);
    projs.forEach(q=>{if(q.wait>0){q.wait--;return}q.age++;
     if(q.curva){const t=other(q.o);q.vx+=Math.sign(t.x-q.x)*.06}
-    q.x+=q.vx;
+    q.x+=q.vx;if(q.pt==='cao')passoCao(q);
     if(!q.chao){q.vy+=q.g;q.y+=q.vy;if(q.y>FLOOR-10){if(q.cai){q.dead=1;fx.push({x:q.x,y:FLOOR,t:10,k:'dust'});shake=Math.max(shake,3)}else if(q.quica&&q.vy>1.5){q.y=FLOOR-10;q.vy=-q.vy*.7}else{q.y=FLOOR-10;q.vy=0;q.g=0}}}
     if(q.spin)q.r+=q.pt==='baseball'?.6:.3;
     if(q.vida&&q.age>q.vida)q.dead=1;
     if(walls.some(w=>w.o!==q.o&&Math.abs(q.x-w.x)<16&&q.y>FLOOR-100)){q.dead=1;fx.push({x:q.x,y:q.y,t:10,k:'hit'})}
     const t=other(q.o),alto=t.st==='crouch'&&q.y<t.y-58&&!q.big,hb=q.big?40:30;
-    if(!q.dead&&!t.dive&&!alto&&Math.abs(q.x-t.x)<hb&&Math.abs(q.y-(t.y-50*t.ch.sy*ZS))<(q.pt==='nota'?56:75)){q.dead=1;t.notaLeve=q.pt==='nota'&&!q.fim;dmg(t,(q.dmg||11)*pw(q.o),q.o,0,q.x);t.notaLeve=0;if(q.empurra){t.x=Math.max(40,Math.min(W-40,t.x+Math.sign(q.vx)*q.empurra));shake=Math.max(shake,5)}if(q.pt==='tijolo'&&!q.o.pinguim&&++q.o.baq>=3){q.o.pinguim=1;q.o.hp=Math.min(100,q.o.hp+15);pop(q.o.x,q.o.y-130,'VIROU PINGUIM!','#4af');shake=10;setTimeout(()=>falaPinguim(q.o),500)}}});
-   projs=projs.filter(q=>!q.dead&&q.x>-30&&q.x<W+30);
+    if(!q.dead&&q.pt!=='cao'&&!t.dive&&!alto&&Math.abs(q.x-t.x)<hb&&Math.abs(q.y-(t.y-50*t.ch.sy*ZS))<(q.pt==='nota'?56:75)){q.dead=1;t.notaLeve=q.pt==='nota'&&!q.fim;dmg(t,(q.dmg||11)*pw(q.o),q.o,0,q.x);t.notaLeve=0;if(q.empurra){t.x=Math.max(40,Math.min(W-40,t.x+Math.sign(q.vx)*q.empurra));shake=Math.max(shake,5)}if(q.pt==='tijolo'&&!q.o.pinguim&&++q.o.baq>=3){q.o.pinguim=1;q.o.hp=Math.min(100,q.o.hp+15);pop(q.o.x,q.o.y-130,'VIROU PINGUIM!','#4af');shake=10;setTimeout(()=>falaPinguim(q.o),500)}}});
+   projs=projs.filter(q=>!q.dead&&(q.pt==='cao'?q.x>-170&&q.x<W+170:q.x>-30&&q.x<W+30));
    passaFumo();fx.forEach(w=>w.t--);fx=fx.filter(w=>w.t>0);
    if(tick%60===0&&timer>0)timer--;
    if(P.hp<=0||C.hp<=0||timer===0){hiScore=Math.max(hiScore,P.score);
@@ -1312,7 +1413,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-g1';
+const BUILD='2026-12-27-h1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
@@ -1609,20 +1710,12 @@ function drawJorge(){
  txt('JORGE',585,288,5,'#fff4d6');
  if(falando&&!intro&&!(typeof maria!=='undefined'&&maria)){const s=BRONCAS[fala]; /* cala durante a intro e o anúncio do round */g.font='400 14px '+FONTE;const w=g.measureText(s).width+16;px(ID.osso,590-w,184,w,22);px(ID.osso,582,204,8,6);txt(s,590-w/2,200,6.5,ID.preto,'center',1)}
 }
-// Treze, o border collie, indo e voltando na borda do fundo da piscina
-function drawTreze(){
- const per=900,t=tick%per,ida=t<per/2,k=ida?t/(per/2):1-(t-per/2)/(per/2);
- const x=Math.round(50+k*540),y=222,d=ida?1:-1,p=Math.sin(tick/3)*2;
- g.save();g.translate(x,y);g.scale(d*1.5,1.5);
- g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-14,-1,28,3);
- px('#111',-14,-14,26,10);px('#f4f4f4',0,-10,10,6);          // corpo preto, peito branco
- px('#111',8,-22,11,10);px('#f4f4f4',14,-18,6,5);px('#000',16,-19,2,2);px('#111',9,-25,3,4); // cabeça, focinho, olho, orelha
- px('#111',-20,-16+Math.round(p/2),7,4);px('#f4f4f4',-22,-16+Math.round(p/2),3,3); // rabo
- px('#111',-12,-4,3,4+Math.round(p));px('#111',6,-4,3,4-Math.round(p));px('#f4f4f4',-12,-1,3,1);px('#f4f4f4',6,-1,3,1);
- g.restore();
- if(t%300<50)txt('AU!',x-d*24,y-26,6,ID.osso);
- txt('TREZE',x,y+12,4,'#fff4d6');
-}
+// Logan e Camaro, os lobos do Gustavo, indo e voltando na borda do fundo da piscina
+function drawCaes(){
+ if([P,C].some(f=>f&&f.ch&&f.ch.nome==='GUSTAVO')&&projs.some(q=>q.pt==='cao'))return; /* foram chamados para a luta */
+ const per=900;['l','c'].forEach((nm,i)=>{const t=(tick+per-i*48)%per,ida=t<per/2,k=ida?t/(per/2):1-(t-per/2)/(per/2),x=50+k*540,d=ida?1:-1;
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(Math.round(x)-18,221,36,3);drawCao(nm,x,196,d,0,tick+i*4,.38);
+  if((t+i*140)%300<50)txt('AUUU!',x-d*28,164,6,ID.osso);txt(i?'CAMARO':'LOGAN',x,234,4,'#fff4d6')})}
 // Dona Maria cozinhando na churrasqueira do fundo da varanda
 function drawMariaCozinha(){
  const x=455,y=216;
@@ -1678,6 +1771,9 @@ function drawWall(w){
 function drawProj(q){
  if(q.wait>0)return;
  if(q.pt==='peca')return drawPeca(q);
+ if(q.pt==='nada')return;
+ if(q.pt==='uni'){const n=Math.floor(q.age/4)%2?'uni_s2':'uni_s1';return void solta(n,q.x,q.y+62,112,Math.sign(q.vx)||1)}
+ if(q.pt==='cao'||q.pt==='caol'||q.pt==='caoc'){const nm=q.nm||q.pt[3];if(q.pt==='cao')sombraEm(q.x,q.vy?62:84);return drawCao(nm,q.x,q.y+(q.pt==='cao'?0:16),Math.sign(q.vx)||1,q.pt==='cao'?q.vy:0,q.age,q.pt==='cao'?1:.72)}
  g.save();g.translate(q.x,q.y);const dir=Math.sign(q.vx)||1;
  const t=q.pt,run=Math.sin(q.age/2)*3;
  if(t==='poneis'){g.scale(dir,1);px('#ff8ccf',-14,-10,26,12);px('#ff8ccf',8,-20,10,12);px('#b03fd0',4,-22,6,14);px('#000',14,-17,2,2);
@@ -2771,9 +2867,10 @@ function updTrilhaFase(){const vai=press('ok')||press('punch')||tap;
 function triCam(){const p=HI.pj;HI.camY+=(CH-solo(p.x)-(HI.etapa==='chegada'?64:0)-HI.camY)*.09; /* na porta a câmera desce para a fala não cobrir ninguém */if(HI.etapa==='chegada'){HI.cam+=((p.x-W*.4)-HI.cam)*.12;HI.cam=Math.min(TRI_L-W,HI.cam)}}
 function triChegou(){HI.etapa='chegada';HI.t=0;HI.proj=[];HI.fx=[];HI.pj.dash=0;HI.pj.swing=0;HI.pj.hit=0;HI.pj.inv=0;HI.pj.force=null;HI.pj.vy=0;msgT=0;zera();fala(TRI[HI.k].chega)}
 /* especial na subida: quem arremessa, arremessa o objeto dele; o Bona cochila; os demais avançam na pose do especial */
-const triEspNome=c=>c.sp==='proj'||c.sp==='soneca'?c.spNome:'INVESTIDA';
+const triEspNome=c=>c.sp==='proj'||c.sp==='matilha'||c.sp==='unicornio'||c.sp==='soneca'?c.spNome:'INVESTIDA';
 function triEspecial(){const pj=HI.pj,c=pj.ch;if(pj.cd>0||pj.dorme>0)return;
- if(c.sp==='proj'){for(let i=0;i<(c.count||1);i++)HI.proj.push({x:pj.x+pj.face*(26+i*34),y:pj.y-62,vx:pj.face*7.5,t:0,k:'lut',pt:c.pt,d:Math.round((c.count>1?11:18)*c.pow)});pj.st='special';pj.t=16;pj.cd=50;SOM.vento()}
+ if(c.sp==='matilha'||c.sp==='unicornio'){const m=c.sp==='matilha';for(let i=0;i<2;i++)HI.proj.push({x:pj.x+pj.face*(26+i*(m?-70:34)),y:pj.y-62,vx:pj.face*7.5,t:0,k:'lut',pt:m?(i?'caoc':'caol'):i?'nada':'uni',d:Math.round((m?9:11)*c.pow)});pj.st='special';pj.t=16;pj.cd=50;m?SOM.assobio():SOM.relincho();SOM.vento()}
+ else if(c.sp==='proj'){for(let i=0;i<(c.count||1);i++)HI.proj.push({x:pj.x+pj.face*(26+i*34),y:pj.y-62,vx:pj.face*7.5,t:0,k:'lut',pt:c.pt,d:Math.round((c.count>1?11:18)*c.pow)});pj.st='special';pj.t=16;pj.cd=50;SOM.vento()}
  else if(c.sp==='soneca'){if(HI.sonecas>=2){HI.fx.push({x:pj.x,y:pj.y-150,t:24,s:'SEM SONO'});pj.cd=30;return}HI.sonecas++;pj.force='dorme';pj.dorme=55;pj.hp=Math.min(100,pj.hp+30);pj.cd=70;HI.fx.push({x:pj.x,y:pj.y-150,t:28,s:'+30'})}
  else{pj.dash=14;pj.cd=46;SOM.vento()}}
 
@@ -2843,10 +2940,10 @@ function draw(){
  g.save();if(shake>0){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake--}
  if(mode==='casa')triSalao();else g.drawImage(STAGES[stage].c,0,0);
  if(mode==='casa');else if(stage===3){drawMariaCozinha();if(!maria)drawJorgePlacar()}else drawJorge(); // varanda: Jorge mostra o placar
- if(stage===2)drawTreze();
+ if(stage===2)drawCaes();
  fx.filter(w=>w.k==='dust'||w.k==='splash'||w.k==='bolt').forEach(drawFx);
  walls.forEach(w=>w.dente||drawWall(w));
- climaFundo();for(const f of[P,C])cenaAtras(f,other(f));
+ climaFundo();for(const f of[P,C])cenaAtras(f,other(f));drawUniSolto();for(const f of[P,C])if(f.cena&&(!f.cena.fase||uniTras(f)))drawUni(f);
  const fr=f=>f.cena?(f.cena.k==='volta'?(f.cena.prof||0)*9:9):f.preso?0:(f.st==='idle'||f.st==='walk'||f.st==='down')?1:2;
  [P,C].sort((a,b)=>fr(a)-fr(b)).forEach(f=>{spr(f);if(f.st==='dorme')jornais(f)});
  walls.forEach(w=>w.dente&&drawWall(w)); // na frente dos lutadores: os dentes saem da boca
