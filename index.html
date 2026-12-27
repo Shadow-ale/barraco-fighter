@@ -246,9 +246,9 @@ const ROSTER=[
  M({nome:'GUARA',tipo:'EQUILIBRADO',pow:1.2,sx:0.89,pele:'#f1d0b0',roupa:'#2e86de',calca:'#111',hair:'calvo',cabelo:'#6b4a2a',acc:['short','folhas'],
    sp:'fake',spNome:'FINGIR DE MORTO',spDesc:'Desmaia; quem chegar perto leva soco'}),
  M({nome:'PATRICK',tipo:'PESADO',sx:1.02,sy:1.03,spd:2.4,jump:8.5,pow:1,armor:1,combo:1,gordo:1,pele:'#f7b9b0',roupa:'#ff6fae',calca:'#ff6fae',acc:['bigode','semcamisa','short'],
-   sp:'dive',spNome:'BALEIA BELUGA',spDesc:'Mergulha no chão e sai de bundada'}),
+   sp:'dive',spNome:'BALEIA BELUGA',spDesc:'Mergulha no chão e cai de bunda no rival'}),
  M({nome:'NABA',tipo:'ALCANCE',sx:0.98,sy:1.02,spd:3.4,reach:1.3,combo:3,pow:.78,pele:'#f1d0b0',roupa:'#d35400',acc:['oculos','regata','basquete'],
-   sp:'dunk',spNome:'ENTERRADA',spDesc:'Salta e enterra a bola no rival'}),
+   sp:'dunk',spNome:'ENTERRADA',spDesc:'Salta e enterra a bola na cabeça do rival'}),
  M({nome:'CASTOR',tipo:'VELOZ',sx:0.92,sy:0.9,spd:4.4,jump:11,pow:1,reach:.85,pele:'#d9a070',roupa:'#8e5a2b',calca:'#2a3d5c',acc:['dentes','bigode'],
    sp:'pounce',spNome:'DENTADA',spDesc:'Acerte 3 dentadas e vira Castor Guerreiro'}),
  M({nome:'PAPITO',tipo:'ALCANCE',sx:0.93,sy:1.05,spd:3,jump:9,pow:1.1,reach:1.2,combo:1,pele:'#f2c6a8',roupa:'#5b3a29',hair:'careca',cabelo:'#c8862a',acc:['viking'],
@@ -411,9 +411,9 @@ const FRASES={
  'XANDÃO':['Já calculei 12 jogadas à frente.','Xeque-mate em três golpes.'],
  'GIGA':['Vai achando que dente nasce igual cabelo.'],
  'CALTINHO':['Relaxa... vai ser rapidinho.','Paz e amor. Depois do round.'],
- 'GUSTAVO':['Logan! Camaro! Pega!'],
+ 'GUSTAVO':['Hora de trabalhar!'],
  'GUARA':['Esse chinelo já voltou sozinho de longe.','Tô de chinelo e ainda te alcanço.'],
- 'PATRICK':['Vou sumir do chão e aparecer no teu pé.','Hoje o buraco é mais embaixo.'],
+ 'PATRICK':['Você conhece a baleia branca?'],
  'NABA':['Daqui eu já te alcanço.','Óculos no lugar. Pode vir.'],
  'CASTOR':['Pequeno, mas o soco chega.','Quanto mais alto, mais fácil de acertar.'],
  'PAPITO':['A barba já ganhou essa.','Cabeçada de graça pra quem chegar perto.'],
@@ -477,7 +477,7 @@ const VITORIA={
  'PATRICK':['Sumi e apareci na tua cara.','O buraco era mais embaixo.'],
  'NABA':['Te alcancei de longe.','Nem precisei tirar os óculos.'],
  'CASTOR':['Pequeno, mas resolveu.','Quanto maior, mais barulho fez.'],
- 'PAPITO':['A barba nunca perde.','Cabeçada certeira!'],
+ 'PAPITO':['Cola com o Papis!'],
  'LUB':['Rápida demais pra você.','Agora arruma essa bagunça.'],
  'TORU':['Disciplina vence força.','Um chute. Era só isso.'],
  'WILL':['Festa da Democracia!'],
@@ -835,7 +835,7 @@ function arcos(o,lado){g.save();for(let i=0;i<6;i++){const y=o.y-14-i*25,r=66+6*
 const PERFIL={};
 function perfil(nm){if(PERFIL[nm])return PERFIL[nm];const im=SPR[nm],t=document.createElement('canvas');t.width=im.naturalWidth;t.height=im.naturalHeight;const x=t.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,t.width,t.height).data,r=[];
  for(let c=0;c<t.width;c++){let a=-1,b=-1;for(let y=0;y<t.height;y++)if(d[(y*t.width+c)*4+3]>60){if(a<0)a=y;b=y}r.push([a,b])}return PERFIL[nm]=r}
-function cordas(f){const n=f.amarrado>0?4:f.amarraN||0;if(!n)return;const nm=keyF(f)+'_ko';if(!imgOk(nm))return;const m=SMETA[nm],sc=keyF(f)==='guerreiro'?GUERRA_H/SMETA.guerreiro_idle.h:escS(f),pf=perfil(nm),sac=f.amarrado>0&&f.amarrado<30?Math.sin(tick*1.3)*1.6:0;
+function cordas(f){const n=f.amarrado>0?4:f.amarraN||0;if(!n)return;const nm=keyF(f)+'_ko';if(!imgOk(nm))return;const m=SMETA[nm],sc=keyF(f)==='guerreiro'?GUERRA_H/SMETA.guerreiro_idle.h:keyF(f)==='pinguim'?160*f.ch.sy/SMETA.pinguim.h:escS(f),pf=perfil(nm),sac=f.amarrado>0&&f.amarrado<30?Math.sin(tick*1.3)*1.6:0;
  const nos=[];[[.4,1],[.47,2],[.74,3],[.8,4]].forEach(([k,q])=>{if(n<q)return;const c=Math.round(k*(m.w-1)),[a,b]=pf[c];if(a<0)return;const x=f.x+f.face*(c-m.ax)*sc,y0=f.y-(m.h-a)*sc-2,y1=f.y-(m.h-b)*sc+1,p=[];for(let i=0;i<=10;i++){const u=i/10;p.push([x+Math.sin(u*Math.PI)*5*f.face+sac,y0+(y1-y0)*u])}corda(p);nos.push([x+sac,y0+(y1-y0)*.35])});
  if(nos.length>2)corda(curva(nos[1],nos[2],-5));if(n>3){const q=nos[nos.length-1];for(const s of[-1,1]){corda(oval(q[0]+s*7,q[1]-6,7,5,0,Math.PI*2,s*.5),1)}g.fillStyle='#2a180b';g.fillRect(q[0]-4,q[1]-8,8,8);g.fillStyle='#d3a765';g.fillRect(q[0]-3,q[1]-7,6,6)}}
 function special(f){
@@ -851,8 +851,8 @@ function special(f){
   case 'matilha':cenaGustavo(f,o);break;
   case 'ninja':cenaBirca(f,o);break;
   case 'pounce':f.vy=-8.5;f.air={dmg:12,vx:6.5,s:'NHAC!'};f.t=60;break;
-  case 'dunk':f.vy=-12.5;f.air={dmg:16,vx:Math.min(6,Math.abs(o.x-f.x)/45),s:'DUNK!'};f.t=60;break;
-  case 'dive':f.dive=45;f.dspd=Math.max(6.5,Math.abs(o.x-f.x)/40);f.erro=Math.random()<.7?0:(Math.random()<.5?-1:1)*(95+Math.random()*30);f.alvo=o.x+f.erro;f.t=99;fx.push({k:'splash',x:f.x,y:FLOOR,t:16});break; // ~70% de acerto
+  case 'dunk':f.prep=7;f.enterrou=0;f.mira=undefined;f.t=70;break; /* junta a bola, salta e desce com ela na cabeça do rival */
+  case 'dive':f.dive=45;f.mx=f.x;f.md=f.face;f.dspd=Math.max(6.5,Math.abs(o.x-f.x)/40);f.erro=Math.random()<.7?0:(Math.random()<.5?-1:1)*(95+Math.random()*30);f.alvo=o.x+f.erro;f.t=99;fx.push({k:'splash',x:f.x,y:FLOOR,t:16});break; // ~70% de acerto
   case 'fake':f.st='fake';f.t=110;pop(f.x,f.y-90,'X_X','#fff');break;
   case 'soneca':if((f.sonecas||0)>=2){f.st='idle';f.t=0;f.cd=20;pop(f.x,f.y-130,'SEM SONO!','#aaa');break}f.sonecas=(f.sonecas||0)+1;f.st='flauta';f.t=48;pop(f.x,f.y-150,'SONECA '+f.sonecas+'/2','#5f5');break;
   case 'chuva':{const tipos=['rei','rainha','torre','cavalo','bispo','peao'];
@@ -887,6 +887,10 @@ function act(f,inp){
   if(!f.dive){f.vy=-10;f.air={dmg:17,vx:0,s:'PLOFT!'};f.st='special';f.t=60;f.done=0;fx.push({k:'splash',x:f.x,y:FLOOR,t:20})}return grav(f)}
  if(f.ssj>0){f.ssj--;if(f.ssj===20||f.ssj===12||f.ssj===4){fire(f,'controle');const q=projs[projs.length-1];q.tec=TEC[f.ssj===20?0:f.ssj===12?1:2];SOM.vento();if(q.tec==='b')SOM.toque()}if(!f.ssj)f.st='idle';return grav(f)}
  djPasso(f);
+ if(f.saiu>0)f.saiu--;
+ if(f.prep>0){if(f.st!=='special')f.prep=0;else if(!--f.prep){f.vy=-12.5;f.air={dmg:16,vx:0,s:'DUNK!'};SOM.pulo()}}
+ if(f.air&&f.air.s==='DUNK!'){if(f.st!=='special'&&f.y<FLOOR)f.air.vx=0;else if(!f.enterrou&&f.vy<6){ /* mira: chega com a bola em cima da cabeça */const falta=Math.max(4,(8.5-f.vy)*2),foge=f.mira===undefined?0:Math.max(0,(o.x-f.mira)*f.face),dx=(o.x-f.x)*f.face-46+Math.min(34,foge*falta);f.mira=o.x;f.air.vx=Math.max(-1.5,Math.min(6.2,dx/falta))}}
+ if(f.air&&f.air.s==='PLOFT!'){const k=Math.min(1,(f.vy+10)/9);f.lift=f.done?Math.max(0,(f.lift||0)-3.2):58*k}else f.lift=0; /* sobe mais alto no desenho; o alcance do golpe é o mesmo */
  if(f.wind>0){f.wind--;if(!f.wind)f.dash=14}
  const busy=f.st==='punch'||f.st==='kick'||f.st==='sweep'||f.st==='air'||f.st==='special'||f.st==='hurt'||f.st==='block';
  // DEFESA: segurar para trás (lado oposto ao rival), no chão e sem atacar
@@ -920,7 +924,7 @@ function grav(f){
  if(f.upper>0)f.upper--;
  f.vy+=.5;f.y+=f.vy;
  if(f.y>FLOOR){f.y=FLOOR;f.vy=0;
-  if(f.air){if(f.air.s==='DUNK!')shake=8;f.air=null;f.st='idle'}
+  if(f.air){f.lift=0;if(f.air.s==='DUNK!'){shake=8;f.saiu=14;if(!f.enterrou&&f.st==='special')fx.push({k:'bola',x:f.x+f.face*44,y:FLOOR-14,d:f.face,t:46})}if(f.air.s==='PLOFT!')f.saiu=16;f.air=null;f.st='idle'}
   if(f.st==='jump'||f.st==='air')f.pouso=7;if(f.st==='jump'){f.st='idle';fx.push({x:f.x,y:FLOOR,t:8,k:'dust'})}}
  f.x=Math.max(30,Math.min(W-30,f.x));
 }
@@ -940,9 +944,12 @@ function hits(a,b){
   if(!(a.dash>0||a.air))return;
   // bundada: só pega na DESCIDA, quando o bumbum cai em cima do rival (antes, pegava na subida e ele voava por cima)
   if(a.air&&a.air.s==='PLOFT!'&&(a.vy<=0||a.y<FLOOR-70))return;
+  if(a.air&&a.air.s==='DUNK!'&&(a.vy<=2||b.y-a.y>(b.st==='crouch'?55:100)))return; /* só na descida, quando a bola chega na cabeça */
   if(b.st==='crouch'&&a.hb)return;
   if(Math.abs(b.x-a.x)<(a.air&&!a.air.vx?corpo(a)+corpo(b)+10:corpo(a)+corpo(b)+(a.pinguim?40:20)*ZS)&&Math.abs(b.y-a.y)<(a.pinguim?140:110)&&(a.air||Math.sign(b.x-a.x)===a.face)){
-   a.done=1;dmg(b,(a.air?a.air.dmg:a.hb?16:14)*pw(a),a);if(a.air)pop(b.x,b.y-110,a.air.s);
+   a.done=1;dmg(b,(a.air?a.air.dmg:a.hb?16:14)*pw(a),a);if(a.air)pop(a.air.s==='PLOFT!'?b.x-a.face*92:b.x,b.y-(a.air.s==='PLOFT!'?72:110),a.air.s); /* não tapa a samba-canção */
+   if(a.air&&a.air.s==='DUNK!'){a.enterrou=1;a.air.vx=0;pausa=Math.max(pausa,10);shake=12;SOM.queda();const hy=b.y-(b.st==='crouch'?120:176)*b.ch.sy;fx.push({k:'mega',x:b.x,y:hy,t:20});fx.push({k:'bola',x:b.x,y:hy-10,d:a.face,t:46})}
+   if(a.air&&a.air.s==='PLOFT!'){pausa=Math.max(pausa,14);shake=16;pop(W/2,96,'OLHA A BALEIA BRANCA!','#bfe8ff');fala('Olha a baleia branca!');fx.push({k:'plof',x:a.x,y:a.y-92,t:22})}
    if(a.hb){a.dash=Math.min(a.dash,2);a.t=Math.max(a.t,18);pausa=Math.max(pausa,14);shake=16;pop(b.x,b.y-188,'MEGA CABEÇADA!','#ffd23f');fx.push({k:'mega',x:b.x-a.face*18,y:a.y-128*a.ch.sy,t:20})}
    if(a.air&&a.ch.sp==='pounce'&&!a.guerreiro&&++a.baq>=3&&b.hp>0)trans={f:a,t:0}}
   return}
@@ -1162,8 +1169,8 @@ function update(){
   if(press('ok')||press('punch'))startFight();
  }else if(scene==='fight'){
   if(trans){const tr=trans;tr.t++; /* transformação: luta congelada */
-   transPasso(tr);
-   if(tr.t>=TR_FIM)trans=null;
+   (tr.k==='pingu'?pinguPasso:transPasso)(tr);
+   if(tr.t>=(tr.k==='pingu'?TP_FIM:TR_FIM))trans=null;
    prev={...K};prev2={...K2};return}
   if(intro){const it=intro;it.t++;
    for(const[f,alvo,d]of[[P,170,1],[C,470,-1]]){f.face=d;
@@ -1212,7 +1219,7 @@ function update(){
     if(q.vida&&q.age>q.vida)q.dead=1;
     if(walls.some(w=>w.o!==q.o&&Math.abs(q.x-w.x)<16&&q.y>FLOOR-100)){q.dead=1;fx.push({x:q.x,y:q.y,t:10,k:'hit'})}
     const t=other(q.o),alto=t.st==='crouch'&&q.y<t.y-58&&!q.big,hb=q.big?40:30;
-    if(!q.dead&&q.pt!=='cao'&&!t.dive&&!alto&&Math.abs(q.x-t.x)<hb&&Math.abs(q.y-(t.y-50*t.ch.sy*ZS))<(q.pt==='nota'?56:75)){q.dead=1;if(q.pt==='baseball'){const dt=Math.abs(t.x-q.ini);q.dmg=danoTaco(dt);if(dt<=TACO.d0+20&&!t.blk){q.empurra=26;pop(t.x,t.y-188,'HOME RUN!','#ffd23f')}}t.notaLeve=q.pt==='nota'&&!q.fim;dmg(t,(q.dmg||11)*pw(q.o),q.o,0,q.x);t.notaLeve=0;if(q.empurra){t.x=Math.max(40,Math.min(W-40,t.x+Math.sign(q.vx)*q.empurra));shake=Math.max(shake,5)}if(q.pt==='tijolo'&&!q.o.pinguim&&++q.o.baq>=3){q.o.pinguim=1;q.o.hp=Math.min(100,q.o.hp+15);pop(q.o.x,q.o.y-130,'VIROU PINGUIM!','#4af');shake=10;setTimeout(()=>falaPinguim(q.o),500)}}});
+    if(!q.dead&&q.pt!=='cao'&&!t.dive&&!alto&&Math.abs(q.x-t.x)<hb&&Math.abs(q.y-(t.y-50*t.ch.sy*ZS))<(q.pt==='nota'?56:75)){q.dead=1;if(q.pt==='baseball'){const dt=Math.abs(t.x-q.ini);q.dmg=danoTaco(dt);if(dt<=TACO.d0+20&&!t.blk){q.empurra=26;pop(t.x,t.y-188,'HOME RUN!','#ffd23f')}}t.notaLeve=q.pt==='nota'&&!q.fim;dmg(t,(q.dmg||11)*pw(q.o),q.o,0,q.x);t.notaLeve=0;if(q.empurra){t.x=Math.max(40,Math.min(W-40,t.x+Math.sign(q.vx)*q.empurra));shake=Math.max(shake,5)}if(q.pt==='tijolo'&&!q.o.pinguim&&++q.o.baq>=3&&t.hp>0&&!trans)trans={f:q.o,t:0,k:'pingu'}}});
    projs.forEach(q=>{if(q.dead&&q.pt==='controle')quebraTec(q)});
    projs=projs.filter(q=>!q.dead&&(q.pt==='cao'?q.x>-170&&q.x<W+170:q.x>-30&&q.x<W+30));
    passaFumo();fx.forEach(w=>w.t--);fx=fx.filter(w=>w.t>0);
@@ -1417,6 +1424,8 @@ function px(c,x,y,w,h){g.fillStyle=c;
 function fighter(f){
  const c=f.ch,d=f.face,st=f.st,a=MOV[st],has=k=>c.acc.includes(k);
  if(f.dive>0){ // debaixo da terra: só a ondulação
+  if(c.sp==='dive'&&imgOk('patrick_m2')){if(f.dive>28)return; /* por baixo do chão: onda azul e um esguicho de baleia */
+   g.fillStyle='#8fd3f5';for(let i=0;i<4;i++)g.fillRect(Math.round(f.x-30+i*16),FLOOR-3-((tick+i*3)%6),12,4);g.fillStyle='#fff';for(let i=0;i<7;i++){const a=(tick*2+i*5)%16;g.fillRect(Math.round(f.x+(i-3)*a*.55),FLOOR-6-Math.round(Math.sin(a/16*3.14)*24),3,3)}return}
   g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<3;i++)g.fillRect(f.x-20+i*14,FLOOR-4-((tick+i*3)%6),10,4);
   px(c.roupa,f.x-4,FLOOR-10-Math.abs(Math.sin(tick/4))*6,8,8);return}
  const on=a&&a.a&&f.t<=a.a[0]&&f.t>=a.a[1];
@@ -1518,35 +1527,42 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-j1';
+const BUILD='2026-12-27-k1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
 const imgOk=k=>SPR[k]&&SPR[k].complete&&SPR[k].naturalWidth>0;
 /* Quadros extras (opcionais por lutador): wa = passo aberto, wp = pernas se cruzando, pm = soco no meio do caminho, km = chute no meio do caminho.
    Quem ainda não tem o desenho continua com a animação de antes. */
-const keyF=f=>f.guerreiro&&imgOk('guerreiro_idle')?'guerreiro':KEY[f.ch.nome]; /* transformado usa os sprites do Castor Guerreiro */
-const temQ=(f,q)=>!f.pinguim&&!f.heroi&&!f.capota&&KEY[f.ch.nome]&&imgOk(keyF(f)+'_'+q);
+const PINGO=()=>imgOk('pinguim_wa')&&imgOk('pinguim_idle'); /* os quadros novos do pinguim já chegaram */
+const keyF=f=>f.guerreiro&&imgOk('guerreiro_idle')?'guerreiro':f.pinguim&&PINGO()?'pinguim':KEY[f.ch.nome]; /* transformado usa os sprites do Castor Guerreiro */
+const temQ=(f,q)=>(!f.pinguim||PINGO())&&!f.heroi&&!f.capota&&KEY[f.ch.nome]&&imgOk(keyF(f)+'_'+q);
 const PASSADA=['wa','wp','walk','wp'],JOELHO=['wp','walk','wa','wp']; /* quem tem o passo de joelho alto: junta, sobe o joelho, pisa */
+const PINGADO=['wa','wd','walk','wp']; /* gingado do pinguim: quatro quadros diferentes */
 const JOELHUDO=new Set(['michel','rafao','pintola','vetera','bonaf','pajef','mineiro','birca','castor','guara','jorgeo']);
 function poseOf(f){
  if(f.swing>0){const mv=f.mov;if(f.arco||mv==='estocada'||mv==='tapa')return 'punch';const k=1-f.swing/(f.swMax||16);return k<(mv==='pesado'?.55:mv==='chicote'?.5:.4)?'pwind':'punch'} /* golpe com ferramenta: prepara e desce */
- if(f.force)return f.force;
+ if(f.force)return f.force==='win'&&f.pinguim&&PINGO()&&(tick>>3)%2?'win2':f.force; /* pinguim comemora batendo as asas */
  if(f.upper>0)return 'upper'; /* gancho subindo */
  if(f.qd)return f.qd;
  const st=f.st;
  if(f.eletro>0&&st!=='down'&&temQ(f,'ch'))return 'ch'; /* levando choque */
  if(st==='down'&&f.amarrado>0&&temQ(f,'am'))return 'am'; /* amarrado de verdade, com a corda desenhada */
- if(st==='down')return f.y<FLOOR-1&&f.vy!==undefined&&!f.amarrado?'hurt':!f.amarrado&&f.t>0&&f.t<11&&(SMETA[keyF(f)+'_crouch']||{}).ag?'crouch':'ko';
+ if(st==='down')return (f.y<FLOOR-1||f.vy<0)&&f.vy!==undefined&&!f.amarrado?'hurt':!f.amarrado&&f.t>0&&f.t<11&&(SMETA[keyF(f)+'_crouch']||{}).ag?(f.pinguim&&temQ(f,'up')?'up':'crouch'):'ko';
  // quadros intermediários: preparo antes do golpe e volta depois (se existir a imagem)
  if(st==='punch'){const a=MOV.punch.a;if(temQ(f,'pm'))return f.t>a[0]+1?'pwind':f.t>a[0]||f.t<a[1]?'pm':'punch';return(f.t>a[0]||f.t<a[1])?'pwind':'punch'}
  if(st==='kick'){const a=MOV.kick.a;if(temQ(f,'km'))return f.t>a[0]+3||f.t<a[1]-3?'kwind':f.t>a[0]||f.t<a[1]?'km':'kick';return(f.t>a[0]||f.t<a[1])?'kwind':'kick'}
  if(st==='hurt')return st;
- if(st==='walk'){if(temQ(f,'wa')&&temQ(f,'wp')){const n=Math.floor(tick/7)%4;return(JOELHUDO.has(keyF(f))?JOELHO:PASSADA)[f.re?3-n:n]} /* andando para trás, a passada roda ao contrário */
+ if(st==='walk'){if(temQ(f,'wa')&&temQ(f,'wp')){const n=Math.floor(tick/7)%4;return(f.pinguim?PINGADO:JOELHUDO.has(keyF(f))?JOELHO:PASSADA)[f.re?3-n:n]} /* andando para trás, a passada roda ao contrário */
   return Math.floor(tick/9)%2?'walk':'idle'} /* passada alternada */
+ if(st==='grab'&&f.pinguim&&f.t<=12&&temQ(f,'throw'))return 'throw';
  if(st==='grab'||st==='sweep'||st==='air')return st;
  if(st==='held')return 'hurt';
  if(st==='special'&&f.ch.sp==='headbutt'&&!f.pinguim&&temQ(f,'spi'))return f.wind>0?'spw':f.dash>5&&!f.done?'special':'spi'; /* MEGA CABEÇADA: arma, avança e a cabeça cresce no impacto */
+ if(st==='special'&&f.pinguim&&temQ(f,'s1')){const u=28-f.t;return u<3?'s1':u<7?'s2':u<20?(u%6<3?'s3':'s4'):u<24?'s5':'s6'} /* agacha, mergulha, desliza de barriga, freia e levanta */
+ if(st==='special'&&f.ch.sp==='dunk'&&!f.pinguim&&temQ(f,'d1'))return f.prep>0?'d1':f.enterrou?'d5':f.vy<-5?'d2':f.vy<3?'d3':'d4';
+ if(f.saiu>0&&(st==='idle'||st==='special')){if(f.ch.sp==='dunk'&&temQ(f,'d6'))return 'd6';if(f.ch.sp==='dive'&&temQ(f,'m6'))return 'm6'}
+ if(st==='special'&&f.air&&f.air.s==='PLOFT!'&&temQ(f,'m4'))return f.done?'m5':f.vy<-4?'m3':'m4';
  if(st==='flauta')return 'special';if(st==='dorme'||st==='acorda')return st;
  if(f.ssj>0&&f.ssj<25&&!f.pinguim&&imgOk('niebas_pwind')&&imgOk('niebas_ta0'))return(f.ssj-1)%8<4?'punch':'pwind';
  if(st==='fake'||st==='special'||f.air||f.dash>0||f.ssj>0)return 'special';
@@ -1582,7 +1598,7 @@ function sprImg(f){
  const c=f.ch,key=f.heroi?'viaj':keyF(f);if(!key)return false;
  const ps=poseOf(f);
  // fantasia de pinguim: pinguim_soco, pinguim_chute... (cai na pose base se faltar alguma)
- let name=f.heroi?heroiPose(f,ps):key==='jorge'?'jorge':f.pinguim&&ps!=='win'&&ps!=='ko'?(ps==='idle'?'pinguim':'pinguim_'+ps):key+'_'+(ps==='jump'?'idle':ps);
+ let name=f.heroi?heroiPose(f,ps):key==='jorge'?'jorge':f.pinguim&&(PINGO()||ps!=='win'&&ps!=='ko')?(ps==='idle'?'pinguim':'pinguim_'+ps):key+'_'+(ps==='jump'?'idle':ps);
  let gira=f.capota||0; // inclinação: capotada do carrinho e poses do pinguim que faltam
  if(f.pinguim&&name.startsWith('pinguim')&&!imgOk(name)){const al={pinguim_kwind:'pinguim_kick',pinguim_sweep:'pinguim_kick',pinguim_air:'pinguim_kick',pinguim_pwind:'pinguim_punch',pinguim_grab:'pinguim_punch',pinguim_walk:'pinguim'}[name];if(al&&imgOk(al))name=al}
  if(f.pinguim&&name.startsWith('pinguim')&&!imgOk(name)){gira={pinguim_jump:-.25,pinguim_hurt:-.35,pinguim_special:1.35}[name]||0;name='pinguim'}
@@ -1592,11 +1608,11 @@ function sprImg(f){
  if(!imgOk(nm)&&imgOk(key+'_idle'))nm=key+'_idle';
  if(!imgOk(nm)||!SMETA[base])return false;
  const pg=nm.startsWith('pinguim'),m=SMETA[nm],H=(key==='guerreiro'?GUERRA_H:(pg?160:178)*c.sy)*(f.heroi||f.mini?.78:1)*(f.cena&&f.cena.prof?1+f.cena.prof*.09:1),sc=H/SMETA[pg?'pinguim':base].h;
- const w=m.w*sc,h=m.h*sc,bob=f.st==='walk'?Math.abs(Math.sin(tick/5))*-3:f.st==='idle'&&mode==='hist'?Math.sin(tick/12)*1.5:0,cy=f.cena&&f.cena.prof?f.cena.prof*8:0,mv=mode==='hist'?PARADO:jeito(f,nm);
+ const w=m.w*sc,h=m.h*sc,sobe=f.lift||0,bob=f.st==='walk'?Math.abs(Math.sin(tick/5))*-3:f.st==='idle'&&mode==='hist'?Math.sin(tick/12)*1.5:0,cy=f.cena&&f.cena.prof?f.cena.prof*8:0,mv=mode==='hist'?PARADO:jeito(f,nm);
  const face=key==='jorge'?1:f.face; // o Jorge já foi desenhado olhando para a esquerda
  if(!f.noShadow){G.fillStyle='rgba(0,0,0,.4)';G.beginPath();G.ellipse(f.x,FLOOR+1+cy,Math.min(w*.4,70)*(f.y<FLOOR?.7:1),6,0,0,7);G.fill()}
  const tr=f.trem>0?(f.trem%2?3:-3):f.amarrado>0&&f.amarrado<60&&f.amarrado%20<9?Math.sin(tick*1.3)*1.8:0; // tremida de quem levou o golpe
- G.save();if(f.alfa)G.globalAlpha=f.alfa;G.translate(Math.round(f.x+tr+face*mv.x),Math.round(f.y+bob+cy));
+ G.save();if(f.alfa)G.globalAlpha=f.alfa;G.translate(Math.round(f.x+tr+face*mv.x),Math.round(f.y+bob+cy-sobe));
  // aura do especial carregando e do Niebas vermelho
  if(f.st==='charge'){const k=f.charge/CARGA;G.fillStyle='rgba(120,200,255,'+(.15+.3*k)+')';G.beginPath();G.ellipse(0,-H/2,(40+12*k)*c.sx,H/2+8,0,0,7);G.fill()}
  if(f.red>0&&!f.ssj&&!imgOk('niebas_ta0')){G.fillStyle='rgba(255,40,30,'+(.18+.1*Math.sin(tick/2))+')';G.beginPath();G.ellipse(0,-H/2,44*c.sx,H/2+10,0,0,7);G.fill()}
@@ -1635,6 +1651,13 @@ const ENTRADA={
   f.x=alvo;f.some=t<54;f.st='idle';f.entPose=t>=54&&t<78?'win':null;
   f.ent={k:'fusca',x,gira:t<76?0:0,tr:t<44||t>76?Math.sin(t*1.7)*1.2:t<52?(52-t)*.5:0}; /* freada balança */
   if(t>76&&t%4===0)fx.push({x:x+d*130,y:FLOOR,t:10,k:'dust'})}},
+ /* Gustavo chega num carro prata, desce de jaleco, tira e joga no chão: hora de trabalhar */
+ GUSTAVO:{t:176,f(f,alvo,d,it){const t=it.t,ini=d>0?-240:W+240,pare=alvo-d*20;f.y=FLOOR;f.x=alvo;
+  if(t===1)SOM.motor();if(t===46||t===92)SOM.defesa&&SOM.defesa();if(t===96)SOM.motor();if(t===128)SOM.vento();if(t===146)SOM.queda();
+  const k=Math.min(1,t/42),x=t<100?ini+(pare-ini)*(1-(1-k)*(1-k)):pare+(ini-pare)*Math.pow((t-100)/40,2),chao=alvo+d*72;
+  f.some=t<58;f.st='idle';f.entPose=t<58?null:t<76?'j1':t<92?(t%16<8?'j2':'j1'):t<112?'j1':t<128?'j3':t<142?'j4':'j5';
+  f.ent={k:'carro',x,porta:t>=46&&t<92,tr:t<44||t>100?Math.sin(t*1.7)*.9:t<52?(52-t)*.4:0,voa:t>=128&&t<146?(t-128)/18:0,cai:t>=146,ox:alvo+d*34,casaco:chao,fora:t>140};
+  if(t>100&&t<140&&t%4===0)fx.push({x:x+d*160,y:FLOOR,t:10,k:'dust'});if(t>100)for(let i=fx.length;i--;)if(fx[i].k==='dust'&&--fx[i].t<=0)fx.splice(i,1)}},
  /* Michel: um facho de luz desce do céu, ele olha para cima e sorri */
  MICHEL:{t:112,f(f,alvo,d,it){const t=it.t;if(!ANDA(f,alvo,7)){f.ent=null;return}
   if(!it['b'+d]){it['b'+d]=t;SOM.coro()}const u=t-it['b'+d];f.entPose=u>10&&u<68?'ben':null;f.ent={k:'luz',u,a:Math.min(1,u/14)*Math.max(0,Math.min(1,(74-u)/14))}}},
@@ -1643,17 +1666,21 @@ const ENTRADA={
   if(t===30){fala('Barraco eô!');SOM.torcida()}f.st='idle';f.entPose=t<78?'grito':null;
   const sai=t>72?(t-72)*4.2:0;f.ent={k:'bigode',x:f.x-d*66-d*sai,y:FLOOR-Math.abs(Math.sin(t/4.5+1.1))*7,face:sai?-d:d,grita:t>28&&t<76}}}
 };
-function limpaEntrada(f){f.ent=f.entPose=null;f.some=0;f.y=FLOOR}
+function limpaEntrada(f){const cs=intro&&f.ent&&f.ent.casaco;f.ent=cs?{k:'jaleco',casaco:cs,cai:1,fora:1}:null;f.entPose=null; /* o jaleco fica no chão até a luta começar */
+ f.some=0;f.y=FLOOR}
 /* imagem solta (fora das poses de lutador): x é o centro, y é a base */
 function solta(nm,x,y,H,face){if(!imgOk(nm)||!SMETA[nm])return 0;const m=SMETA[nm],s=H/m.h;G.save();G.translate(Math.round(x),Math.round(y));G.scale(face,1);G.imageSmoothingEnabled=false;G.drawImage(SPR[nm],-m.ax*s,-H,m.w*s,H);G.restore();return m.w*s}
 function sombra(x,r){G.fillStyle='rgba(0,0,0,.4)';G.beginPath();G.ellipse(x,FLOOR+1,r,6,0,0,7);G.fill()}
 function entAtras(f){const e=f.ent;if(!e)return;const d=f.face;
- if(e.k==='fusca'){sombra(e.x,128);solta('ent_fusca',e.x,FLOOR+3+e.tr,182,-d)} /* o desenho olha para a esquerda */
+ if(e.k==='carro'&&!e.fora){sombra(e.x,176);solta(e.porta?'ent_carroa':'ent_carro',e.x,FLOOR+3+e.tr,118,-d)}
+ else if(e.k==='fusca'){sombra(e.x,128);solta('ent_fusca',e.x,FLOOR+3+e.tr,182,-d)} /* o desenho olha para a esquerda */
  else if(e.k==='bigode'){sombra(e.x,28);solta('ent_bigode',e.x,e.y,206,e.face)}
  else if(e.k==='luz'&&e.a>0){const x=f.x,l=46,gr=G.createLinearGradient(0,0,0,FLOOR);gr.addColorStop(0,'rgba(255,246,200,'+.75*e.a+')');gr.addColorStop(1,'rgba(255,226,130,'+.28*e.a+')');
   G.save();G.fillStyle=gr;for(const[k,o]of[[1,.55],[.62,.7]]){G.globalAlpha=o;G.beginPath();G.moveTo(x-16*k,0);G.lineTo(x+16*k,0);G.lineTo(x+l*k*1.5,FLOOR+4);G.lineTo(x-l*k*1.5,FLOOR+4);G.fill()}
   G.globalAlpha=.55*e.a;G.fillStyle='#fff3b8';G.beginPath();G.ellipse(x,FLOOR+3,l*1.5,9,0,0,7);G.fill();G.restore()}}
-function entFrente(f){const e=f.ent;if(!e)return;
+function jaleco(f,e){const d=f.face;if(e.cai)solta('ent_jaleco',e.casaco,FLOOR+7,48,d);
+ else if(e.voa){const k=e.voa,m=SMETA.ent_voa;if(!imgOk('ent_voa'))return;G.save();G.translate(e.ox+(e.casaco-e.ox)*k,FLOOR-112+k*92-Math.sin(k*Math.PI)*44);G.scale(d,1);G.rotate(k*1.9);G.imageSmoothingEnabled=false;G.drawImage(SPR.ent_voa,-m.w/2,-m.h/2);G.restore()}}
+function entFrente(f){const e=f.ent;if(!e)return;if(e.casaco)jaleco(f,e);
  if(e.k==='luz'&&e.a>0){G.save();for(let i=0;i<14;i++){const y=(i*47+e.u*2.2)%FLOOR,x=f.x+Math.sin(i*2.4+e.u/16)*(14+y*.14);G.globalAlpha=e.a*(.5+.5*Math.sin(i+e.u/9));G.fillStyle=i%3?'#fff6cf':'#ffd75e';G.fillRect(x|0,y|0,3,3)}G.restore()}
  else if(e.k==='bigode'&&e.grita){const x=Math.max(112,Math.min(W-112,(f.x+e.x)/2)),p=1+.06*Math.sin(tick/4);G.save();G.translate(x,92);G.scale(p,p);txt('BARRACO EÔ!',0,0,17,'#ffd23f','center');G.restore()}}
 
@@ -1678,31 +1705,56 @@ function drawNota(q){const c=['#ff4aa0','#3fc3ff','#ffd23f','#7dff6b','#ff8a3f']
 
 /* ===== TRANSFORMAÇÃO DO CASTOR =====
    A carta gigante cai em pé, o Castor pula para trás dela, a carta gira e o Castor Guerreiro salta de dentro. */
-const TR_FIM=150,TR_SAI=78; /* em TR_SAI o Castor já é o Guerreiro */
+const TR_FIM=270,TR_SAI=150; /* em TR_SAI o Castor já é o Guerreiro */
 function transPasso(tr){const f=tr.f,d=f.face;
  if(tr.t===1){f.st='idle';f.dash=0;f.air=null;f.vy=0;f.y=FLOOR;tr.x0=f.x;tr.cx=Math.max(70,Math.min(W-70,f.x-d*88));if(Math.abs(tr.cx-f.x)<62)tr.cx=f.x+d*88;tr.d=d;SOM.vento();for(const o of[P,C])if(o!==f&&o.st==='hurt')o.st='idle'}
- if(tr.t===16){shake=9;SOM.queda()}if(tr.t===24)SOM.pulo();if(tr.t===48)SOM.especial();
+ if(tr.t===24){shake=9;SOM.queda()}if(tr.t===58)SOM.pulo();if(tr.t===92)SOM.especial();if(tr.t===122)SOM.vento();
  if(tr.t===TR_SAI){f.guerreiro=1;f.hp=Math.min(100,f.hp+8);f.st='idle';f.air=null;f.y=FLOOR;f.vy=0;SOM.forte();fala('Castor Guerreiro!')}
- if(tr.t===TR_SAI+20){shake=12;SOM.queda()}}
+ if(tr.t===TR_SAI+30){shake=12;SOM.queda()}}
 function carta(x,y,H,ang,luz){const c=Math.cos(ang),nm=c>=0?'ent_cartav':'ent_cartaf';if(!imgOk(nm))return;const m=SMETA[nm],w=m.w*H/m.h*Math.max(.04,Math.abs(c));G.save();G.imageSmoothingEnabled=false;
  if(luz>0){G.globalAlpha=luz;G.fillStyle='#ffd75e';G.fillRect(x-w/2-5,y-H-5,w+10,H+10);G.globalAlpha=luz*.4;G.fillRect(x-w/2-12,y-H-12,w+24,H+24);G.globalAlpha=1}
  G.drawImage(SPR[nm],x-w/2,y-H,w,H);G.restore()}
-function drawTrans(){const t=trans.t,f=trans.f,d=trans.d||f.face,x0=trans.x0===undefined?f.x:trans.x0,cx=trans.cx===undefined?f.x:trans.cx,H=204;
+/* ===== TRANSFORMAÇÃO DO PINGU =====
+   Terceiro tijolo: a luta para, ele junta força, veste a roupa de pinguim peça por peça, põe o capuz e explode em gelo. */
+const TP_FIM=270,TP_SAI=168,TP_Q=[[0,'t1'],[40,'t2'],[64,'t3'],[86,'t4'],[104,'t5'],[118,'t6'],[136,'t7'],[150,'t8']];
+function pinguPasso(tr){const f=tr.f;
+ if(tr.t===1){f.st='idle';f.dash=0;f.air=null;f.vy=0;f.y=FLOOR;f.pend=null;tr.d=f.face;SOM.vento();for(const o of[P,C])if(o!==f&&o.st==='hurt')o.st='idle'}
+ if(tr.t===40||tr.t===64||tr.t===86||tr.t===118)SOM.vento();if(tr.t===136)SOM.especial();if(tr.t>150&&tr.t<TP_SAI)shake=3;
+ if(tr.t===TP_SAI){f.pinguim=1;f.hp=Math.min(100,f.hp+15);f.st='idle';f.x=Math.max(30,Math.min(W-30,f.x));shake=16;SOM.forte();SOM.queda()}
+ if(tr.t===TP_SAI+28)falaPinguim(f)}
+function drawPingu(){const t=trans.t,f=trans.f,d=trans.d||f.face,x=f.x,cy=FLOOR-84;
+ G.fillStyle='rgba(6,14,34,'+Math.min(.66,t/22,(TP_FIM-t)/16)+')';G.fillRect(0,0,W,360);
+ const bar=Math.min(30,t*2,(TP_FIM-t)*2);px('#000',0,0,W,bar);px('#000',0,360-bar,W,bar);
+ G.save();G.beginPath();G.rect(0,bar,W,360-bar*2);G.clip();
+ for(let i=0;i<46;i++){const v=1.2+(i%5)*.5,sx=((i*97+t*(i%3-1)*.9+Math.sin(t/14+i)*12)%W+W)%W,sy=(i*53+t*v)%330;G.globalAlpha=Math.min(.85,t/30,(TP_FIM-t)/16);px(i%4?'#dff4ff':'#8fd3f5',sx|0,sy|0,i%5?2:4,i%5?2:4)} /* neve caindo */
+ G.globalAlpha=1;sombra(x,46);
+ if(t<TP_SAI){let i=0;while(i<7&&t>=TP_Q[i+1][0])i++;const u=t-TP_Q[i][0],nm='pingu_'+TP_Q[i][1],ok=imgOk(nm),e=ok?escS(f):1,tre=i===0?(t>14?(t%2?1:-1):0):i===7?(t%2?2:-2):0,am=1+.05*Math.max(0,1-u/6); /* cada troca de quadro dá uma esticada curta */
+  if(i===0||i===7)for(let q=0;q<16;q++){const a=q*.4+t/13,r=120*(1-((t*2+q*11)%50)/50)+24;px(q%2?'#8fd3f5':'#fff',x+Math.cos(a)*r|0,(cy+Math.sin(a)*r)|0,4,4)}
+  if(ok){const m=SMETA[nm];G.save();G.imageSmoothingEnabled=false;G.translate(Math.round(x+tre),FLOOR);G.scale(d,am);G.drawImage(SPR[nm],-m.ax*e,-m.h*e,m.w*e,m.h*e);if(t>158){G.globalAlpha=(t-158)/10;G.drawImage(tinge(nm,'#eefaff'),-m.ax*e,-m.h*e,m.w*e,m.h*e)}G.restore()}
+  else sprImg({...f,st:'idle',noShadow:1,face:d,pinguim:0,air:null,dash:0,hit:0,trem:0})}
+ else{const u=t-TP_SAI,k=Math.min(1,u/10);
+  if(u<26){G.save();G.globalAlpha=1-u/26;G.strokeStyle='#dff4ff';G.lineWidth=7-u/5;G.beginPath();G.ellipse(x,cy,30+u*9,24+u*7,0,0,7);G.stroke();G.restore()}
+  sprImg({...f,pinguim:1,st:'idle',y:FLOOR-Math.sin(k*Math.PI)*16,noShadow:1,face:d,air:null,dash:0,hit:0,trem:0,preso:0,cena:null,force:u<44&&imgOk('pinguim_hero')?'hero':t<TP_FIM-22?'win':null});
+  if(u<34)for(let i=0;i<26;i++){const a=i*.2417+.1,v=4+(i*37%10)*.55,X=x+Math.cos(a)*v*u,Y=cy+Math.sin(a)*v*u*.9+.12*u*u;if(Y>FLOOR+4)continue;const z=i%3?5:9;px('#10233a',(X|0)-1,(Y|0)-1,z+2,z+2);px(i%2?'#8fd3f5':'#fff',X|0,Y|0,z,z)}}
+ G.restore();
+ txt(t<TP_SAI?'3 TIJOLOS!':'VIROU PINGUIM!',W/2,74,t<TP_SAI?12:18,t<TP_SAI?'#fff':'#8fd3f5','center')}
+function drawTrans(){if(trans.k==='pingu')return drawPingu();const t=trans.t,f=trans.f,d=trans.d||f.face,x0=trans.x0===undefined?f.x:trans.x0,cx=trans.cx===undefined?f.x:trans.cx,H=204;
  G.fillStyle='rgba(8,6,20,'+Math.min(.62,t/22,(TR_FIM-t)/16)+')';G.fillRect(0,0,W,360);
  const bar=Math.min(30,t*2,(TR_FIM-t)*2);px('#000',0,0,W,bar);px('#000',0,360-bar,W,bar);
  const pose=(o,extra)=>sprImg({...f,preso:0,cena:null,air:null,dash:0,hit:0,trem:0,noShadow:1,face:d,...o,...extra});
- const some=t>TR_SAI+30?Math.max(0,1-(t-TR_SAI-30)/16):1,cy=t<16?FLOOR+4-(1-Math.pow(t/16,2))*330:FLOOR+4;
- const ang=t<48?0:t<TR_SAI?Math.pow((t-48)/30,1.4)*Math.PI*5:Math.PI; /* mostra o verso, gira e para na frente */
+ const some=t>TR_SAI+44?Math.max(0,1-(t-TR_SAI-44)/20):1,cy=t<24?FLOOR+4-(1-Math.pow(t/24,2))*330:FLOOR+4;
+ const ang=t<92?0:t<TR_SAI?Math.pow((t-92)/58,1.7)*Math.PI*7:Math.PI; /* mostra o verso, gira e para na frente */
  if(t<TR_SAI){ /* Castor: olha, toma impulso e mergulha atrás da carta */
-  if(t<24)pose({x:x0,y:FLOOR,st:t<16?'idle':'crouch',guerreiro:0});
-  else if(t<44){const k=(t-24)/20;pose({x:x0+(cx-x0)*k,y:FLOOR-Math.sin(k*Math.PI)*96,guerreiro:0,st:'air',face:cx<x0?-1:1})}
-  carta(cx,cy,H,ang,t>44?Math.min(.8,(t-44)/30):0)}
+  if(t<58)pose({x:x0,y:FLOOR,st:t<46?'idle':'crouch',guerreiro:0,...(t>30&&t<46?{force:'win'}:{})});
+  else if(t<84){const k=(t-58)/26;pose({x:x0+(cx-x0)*k,y:FLOOR-Math.sin(k*Math.PI)*96,guerreiro:0,st:'air',face:cx<x0?-1:1})}
+  carta(cx,cy,H,ang,t>86?Math.min(.8,(t-86)/60):0);
+  if(t>86)for(let i=0;i<14;i++){const a=i*.45+t/11,r=130*(1-((t*1.6+i*9)%60)/60)+18;px(i%2?'#ffb450':'#ffd44a',cx+Math.cos(a)*r|0,(FLOOR-104+Math.sin(a)*r*1.1)|0,4,4)}} /* fagulhas sugadas pela carta */
  else{G.save();G.globalAlpha=some;carta(cx,cy,H,ang,.5*some);G.restore();
-  const k=Math.min(1,(t-TR_SAI)/20),x=cx+(x0-cx)*k,y=FLOOR-Math.sin(k*Math.PI)*70-(1-k)*30,z=.35+.65*Math.min(1,k*1.6);
+  const k=Math.min(1,(t-TR_SAI)/30),x=cx+(x0-cx)*k,y=FLOOR-Math.sin(k*Math.PI)*70-(1-k)*30,z=.35+.65*Math.min(1,k*1.6);
   if(k>=1)sombra(x0,46);
-  G.save();G.translate(x,y);G.scale(z,z);G.translate(-x,-y);pose({x,y,guerreiro:1,st:'idle',force:k<1?'air':t<TR_FIM-22?'win':'idle'});G.restore();
+  G.save();G.translate(x,y);G.scale(z,z);G.translate(-x,-y);pose({x,y,guerreiro:1,st:'idle',force:k<1?'air':t<TR_SAI+44?'crouch':t<TR_FIM-24?'win':'idle'});G.restore();
   if(k<1)for(let i=0;i<10;i++){const a=i*.63+t/9,r=20+i*7;px(i%2?'#ffd75e':'#fff',cx+Math.cos(a)*r|0,(FLOOR-104+Math.sin(a)*r*1.3)|0,4,4)}}
- txt(t<TR_SAI?'3 DENTADAS!':'CASTOR GUERREIRO!',W/2,56,t<TR_SAI?12:18,t<TR_SAI?'#fff':'#ffd23f','center')}
+ txt(t<TR_SAI?'3 DENTADAS!':'CASTOR GUERREIRO!',W/2,74,t<TR_SAI?12:18,t<TR_SAI?'#fff':'#ffd23f','center')}
 /* ENTRADA DO MINEIRO: chega empurrado no carrinho de mercado, capota, cai, levanta e sorri */
 function carrinhoEntra(f,alvo,d,it){
  const t=it.t,ini=d>0?-90:W+90;
@@ -1732,7 +1784,18 @@ function sprDentro(f){
  if(f.amarrado>0||(f.preso>0&&f.amarraN)){sprBase(f);return poseOf(f)==='am'?0:cordas(f)} /* desenha o rival caído e por cima as cordas do Laço de Minas */
  sprBase(f);if(f.carrinho&&f.carrinho.frente)drawCarrinho(f);return}
 /* cordas por cima de quem foi amarrado */
+function gelo(f){if(!f.pinguim||f.st!=='special'||f.t>21||f.t<8||!PINGO())return;const d=f.face,k=(21-f.t)*10;G.save();
+ for(let i=0;i<5;i++){G.globalAlpha=.5-i*.07;G.fillStyle=i%2?'#dff4ff':'#9fd8f7';G.fillRect(Math.round(f.x-d*40-(d>0?k*(1-i*.13):0)),FLOOR-3+i*2-(i%2)*3,Math.max(0,k*(1-i*.13)),2)}
+ G.globalAlpha=.9;for(let i=0;i<9;i++){const a=(tick*3+i*7)%20,x=f.x+d*(70-a*4.5-i*4),y=FLOOR-4-Math.sin(a/20*Math.PI)*(10+i%4*8);G.fillStyle=i%3?'#fff':'#bfe8ff';G.fillRect(Math.round(x),Math.round(y),3,3)}G.restore()}
+/* PATRICK: antes de sumir no chão ele agacha na beirada e mergulha de cabeça */
+function mergulho(f){const u=45-f.dive;if(f.mx===undefined||!temQ(f,'m2'))return;if(u>8)aguaPula(f.mx+f.md*62,u-8,1);if(u>17)return;const nm=u<5?'patrick_m1':'patrick_m2',m=SMETA[nm],sc=escS(f),k=Math.max(0,(u-5)/12);
+ G.save();G.beginPath();G.rect(-60,-80,W+120,FLOOR+82);G.clip();G.imageSmoothingEnabled=false;
+ G.translate(Math.round(f.mx+f.md*(u<5?0:16+k*34)),Math.round(u<5?FLOOR:FLOOR-34*Math.sin(Math.min(1,k*2.2)*Math.PI)*(k<.46?1:0)+Math.max(0,k-.3)*285));G.scale(f.md,1);if(u>=5)G.rotate(k*.55);
+ G.drawImage(SPR[nm],-m.ax*sc,-m.h*sc,m.w*sc,m.h*sc);G.restore()}
+function aguaPula(x,u,z){if(u<0||u>18)return;G.save();for(let i=0;i<16;i++){const a=-Math.PI*(.12+.76*i/15),v=(5+(i*37%10)*.45)*z,X=x+Math.cos(a)*v*u*.8,Y=FLOOR+Math.sin(a)*v*u+.36*u*u;if(Y>FLOOR+3)continue;G.fillStyle=i%3?'#8fd3f5':'#fff';const q=i%4?3:5;G.fillRect(Math.round(X),Math.round(Y),q,q)}
+ G.globalAlpha=1-u/18;G.strokeStyle='#d8f3ff';G.lineWidth=2;G.beginPath();G.ellipse(x,FLOOR+2,12+u*3*z,3+u*.35,0,0,7);G.stroke();G.restore()}
 function sprBase(f){
+ if(f.dive>0)mergulho(f);gelo(f);if(f.air&&f.air.s==='PLOFT!'&&!f.done&&temQ(f,'m4'))aguaPula(f.x,(f.vy+10)*2,1.25);
  if(f.dive>0)return fighter(f);
  if(f.some)return;
  if(trans&&trans.f===f)return; /* na transformação quem desenha é a cena da carta */
@@ -1997,6 +2060,8 @@ function drawPeca(q){
 function drawFx(w){
  if(w.fumaca){const k=1-w.t/26,r=4+k*10;g.fillStyle='rgba(110,220,120,'+(w.t/26*.6)+')';g.beginPath();g.arc(w.x+(w.vx||0)*(26-w.t)*2,w.y-k*24+Math.sin(w.t)*2,r,0,7);g.fill()} // fumaça verde da flauta
  if(w.zz){const k=1-w.t/40;txt('Z',w.x+Math.sin(k*6)*8,w.y-k*50,6+k*6,'rgba(110,230,120,'+(w.t/40)+')','center',1)}
+ if(w.k==='bola'){const u=46-w.t,nm='naba_bola';if(!imgOk(nm))return;let vx=w.d*2.6,y=w.y-7*u+.32*u*u;const ch=FLOOR-13;if(y>ch){const q=(7+Math.sqrt(49+1.28*(ch-w.y)))/.64,v=u-q;y=ch-Math.abs(4.4*v-.3*v*v)*(v<15?1:.35)}const m=SMETA[nm];G.save();G.globalAlpha=Math.min(1,w.t/8);G.translate(Math.round(w.x+vx*u),Math.round(y));G.rotate(w.d*u*.22);G.imageSmoothingEnabled=false;G.drawImage(SPR[nm],-m.w/2,-m.h/2);G.restore();return}
+ if(w.k==='plof'){const u=22-w.t;G.save();G.globalAlpha=Math.min(1,w.t/9);G.translate(w.x,w.y);for(let i=0;i<14;i++){G.save();G.rotate(i*.449);G.fillStyle=i%2?'#fff':'#8fd3f5';const q=62+u*2.4;G.fillRect(q,-3,22-u*.7,i%2?6:4);G.restore()}G.restore();return}
  if(w.k==='mega'){const u=20-w.t;g.save();g.globalAlpha=Math.min(1,w.t/9);g.translate(w.x,w.y);g.strokeStyle='#fff';g.lineWidth=5-u/6;g.beginPath();g.arc(0,0,14+u*5,0,7);g.stroke();g.fillStyle='#ffd23f';for(let i=0;i<10;i++){g.save();g.rotate(i*.628+.2);g.beginPath();const r=16+u*4;g.moveTo(r,-6);g.lineTo(r+26-u*.8,0);g.lineTo(r,6);g.fill();g.restore()}g.restore();return}
  if(w.k==='hit'){const s=(10-w.t)*3;g.fillStyle='#fff';g.globalAlpha=w.t/10;for(let i=0;i<6;i++){const ang=i*1.05;g.fillRect(w.x+Math.cos(ang)*s-3,w.y+Math.sin(ang)*s-3,6,6)}g.globalAlpha=1}
  if(w.k==='faisca'){const q=w.t%2?1:-1;g.strokeStyle=w.t%3?'#ffe97a':'#fff';g.lineWidth=2;g.beginPath();g.moveTo(w.x-9*q,w.y-8);g.lineTo(w.x+3*q,w.y-3);g.lineTo(w.x-3*q,w.y+2);g.lineTo(w.x+9*q,w.y+8);g.stroke();return}
@@ -2104,7 +2169,7 @@ function rosto(c){const key=KEY[c.nome];if(ROSTO[key])return ROSTO[key];const nm
  const cx=(min+max)/2,lado=Math.max((max-min)*1.5,h*.16),o=document.createElement('canvas');o.width=o.height=64;const oc=o.getContext('2d');oc.imageSmoothingEnabled=false;
  oc.drawImage(im,cx-lado/2,Math.max(0,top-lado*.12),lado,lado,0,0,64,64);o.area=[cx-lado/2,Math.max(0,top-lado*.12),lado];return ROSTO[key]=o}
 /* onde está a cabeça dentro do recorte de rosto(), em décimos: [meio, topo, queixo] */
-const CABECA={'XANDÃO':[6,.1,5.3],GIGA:[6.8,.1,5.1],CALTINHO:[5.7,0,7.6],GUSTAVO:[5.8,0,7.2],GUARA:[5.1,0,7.7],PATRICK:[5.8,0,6.8],NABA:[6.3,1.3,5.6],CASTOR:[5.2,0,9],PAPITO:[5.9,0,9.8],LUB:[6.2,1.3,6.6],TORU:[6.2,0,5.4],WILL:[6.6,1.3,5.5],NIEBAS:[6.9,0,4.6],BENEGOL:[6.1,0,5.9],PINGU:[6.3,.1,5.3],BONA:[6.7,0,5.2],'PAJÉ':[5.8,0,8],PELADO:[5.6,0,8.8],BIRCA:[6.4,0,5.9],'RAFÃO':[5.8,.2,8.1],VETERA:[5.7,0,8.7],PINTOLA:[5.2,0,5.5],MICHEL:[7,0,4.6],MINEIRO:[5.1,0,9.6],'JORGE OURO':[5.8,0,6.2]};
+const CABECA={'XANDÃO':[6,.1,5.3],GIGA:[6.8,.1,5.1],CALTINHO:[5.7,0,7.6],GUSTAVO:[5.8,0,7.2],GUARA:[5.6,0,8.4],PATRICK:[5.8,0,6.8],NABA:[6.3,1.3,5.6],CASTOR:[5.2,0,9],PAPITO:[5.9,0,9.8],LUB:[6.2,1.3,6.6],TORU:[6.2,0,5.4],WILL:[6.6,1.3,5.5],NIEBAS:[6.9,0,4.6],BENEGOL:[6.1,0,5.9],PINGU:[6.3,.1,5.3],BONA:[6.7,0,5.2],'PAJÉ':[5.8,0,8],PELADO:[5.6,0,8.8],BIRCA:[6.4,0,5.9],'RAFÃO':[5.8,.2,8.1],VETERA:[5.7,0,8.7],PINTOLA:[5.2,0,5.5],MICHEL:[7,0,4.6],MINEIRO:[5.1,0,9.6],'JORGE OURO':[5.8,0,6.2]};
 function rostoCelula(c,x,y){const r=rosto(c);if(!r)return false;
  const [ax,ay,al]=r.area,[m,t,q]=CABECA[c.nome]||[5.9,0,7],u=al/10,lado=(q-t)/.66*u,z=CEL_R*2/lado,im=SPR[KEY[c.nome]+'_idle'];
  g.drawImage(im,x-(ax+m*u)*z,y-(ay+(t+q)/2*u)*z-CEL_R*.04,im.naturalWidth*z,im.naturalHeight*z);return true}
@@ -3274,7 +3339,7 @@ function draw(){
  [P,C].sort((a,b)=>fr(a)-fr(b)).forEach(f=>{spr(f);if(f.st==='dorme')jornais(f)});
  walls.forEach(w=>w.dente&&drawWall(w)); // na frente dos lutadores: os dentes saem da boca
  for(const f of[P,C])cenaFrente(f,other(f));if(stage===2&&mode!=='casa')gotas(1);drawFumo();for(const f of[P,C])if(f.cena&&f.cena.k==='ninja')drawNinja(f,other(f));climaFrente();
- projs.forEach(drawProj);fx.filter(w=>w.k==='hit'||w.k==='mega'||w.k==='txt'||w.k==='faisca').forEach(drawFx);fx.forEach(w=>{if(w.k==='tec')drawCaco(w)});
+ projs.forEach(drawProj);fx.filter(w=>w.k==='hit'||w.k==='plof'||w.k==='bola'||w.k==='mega'||w.k==='txt'||w.k==='faisca').forEach(drawFx);fx.forEach(w=>{if(w.k==='tec')drawCaco(w)});
  if(maria&&!intro)drawMaria(maria);
  g.restore();
  drawIntro();
