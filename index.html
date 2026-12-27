@@ -417,7 +417,7 @@ function startFight(){
  if(mode==='cpu'){C.cpu=true;C.lv=NIVEIS[NV].lv}
  round=1;newRound()}
 function newRound(){
- for(const[f,x,d]of[[P,170,1],[C,470,-1]])Object.assign(f,{force:null,x,y:FLOOR,vy:0,hp:100,st:'idle',t:0,hit:0,face:d,dash:0,cn:0,air:null,dive:0,ssj:0,red:0,wind:0,hb:0,pend:null,blk:0,combo:0,mem:null,tonto:0,soq:null,sonecas:0,
+ for(const[f,x,d]of[[P,170,1],[C,470,-1]])Object.assign(f,{force:null,x,y:FLOOR,vy:0,hp:100,st:'idle',t:0,hit:0,face:d,dash:0,cn:0,air:null,dive:0,ssj:0,red:0,wind:0,hb:0,pend:null,blk:0,combo:0,mem:null,tonto:0,soq:null,bf:null,seg:null,sonecas:0,
   pinguim:0,guerreiro:0,baq:0,dj:0,ent:null,entPose:null,some:0}); /* transformação acaba no fim do round: no próximo todos voltam ao normal, com a contagem zerada */
  trans=null;
  projs=[];fx=[];walls=[];timer=99;scene='fight';maria={x:-40,t:0,txt:'ROUND '+round,fala:round===3?'ÚLTIMO ROUND!':'LUTEM!'};msgT=0;
@@ -467,6 +467,7 @@ const PASSOS=[
  {t:()=>'SOCO: '+NB('punch')+' perto dele',ok:T=>T.golpe==='punch'},
  {t:()=>'SEQUÊNCIA: acerte 3 socos seguidos com '+NB('punch'),ok:T=>T.socos>=3},
  {t:()=>'CHUTE: '+NB('kick')+' (mais forte e mais longe)',ok:T=>T.golpe==='kick'},
+ {t:()=>'COMBO: '+NB('punch')+' e, logo em seguida, '+NB('kick'),ok:T=>T.emSoco&&T.golpe==='kick'},
  {t:()=>'RASTEIRA: segure '+NB('down')+' + '+NB('kick'),ok:T=>T.golpe==='sweep'},
  {t:()=>'GOLPE NO AR: pule e aperte '+NB('kick'),ok:T=>T.golpe==='air'},
  {t:()=>'DEFESA: ele vai atacar, segure PARA TRÁS',ok:T=>T.defendeu,ataca:1},
@@ -482,7 +483,7 @@ function comecaTut(){mode='tut';cel=false;zera();prev={};prev2={};montaPads();mi
 function passoTut(){const T=TUT,ps=PASSOS[T.i];if(!ps)return;
  if(K.left)T.esq=1;if(K.right)T.dir=1;T.agacha=P.st==='crouch'?(T.agacha||0)+1:0;
  timer=99;P.hp=Math.max(P.hp,40);if(!ps.final)C.hp=Math.max(C.hp,35);
- if(T.bom>0){if(--T.bom===0){T.i++;for(const k of['golpe','defendeu','esp','pausou','emenda','socos'])T[k]=0}return}
+ if(T.bom>0){if(--T.bom===0){T.i++;for(const k of['golpe','defendeu','esp','pausou','emenda','emSoco','socos'])T[k]=0}return}
  if(ps.ok(T)){T.bom=50;SOM.bip();fala(T.i===PASSOS.length-2?'Boa! Agora derrube ele!':'Boa!')}}
 /* Pingu virou pinguim: só fala na língua de pinguim */
 const NOOT=['Noot noot!','Noot noot noot!','Nug nug!','Ngah!','Nyuk nyuk!','Noooot!','Ngh ngh ngh!','Neh neh neh!'];
@@ -890,6 +891,17 @@ function special(f){
   default:f.pend={t:c.delay||0,n:c.count||1,gap:c.gap||0,pt:c.pt}
  }
 }
+/* COMBO FÁCIL: soco ou chute apertado durante o soco fica guardado por alguns quadros e sai assim que o soco acerta.
+   Só para gente: a máquina continua com a regra dela. t = quanto dura a memória; ganha = quadros a menos no preparo do chute emendado */
+const COMBO={t:16,ganha:3};
+function guardaGolpe(f,o,pv){
+ /* só martelar soco não ganha a ajuda: ela vale para os 3 primeiros da fila e volta depois de outro golpe ou de uma pausa */
+ const s=f.seg||(f.seg={n:0,cn:0,on:0,t:0});
+ if(f.st==='punch'){if(!s.on||f.cn>s.cn||f.t===MOV.punch.t&&s.u<f.t)s.n++;s.t=45}else if(['kick','sweep','air','special','grab'].includes(f.st)||--s.t<=0)s.n=0;
+ s.on=f.st==='punch';s.cn=f.cn;s.u=f.t;
+ if(f.st!=='punch'){f.bf=null;return}
+ let k=pressP(o,pv,'kick')?'kick':pressP(o,pv,'punch')?'punch':0;if(k==='punch'&&s.n>=3)k=0;
+ if(k)f.bf={k,t:COMBO.t};else if(f.bf&&--f.bf.t<=0)f.bf=null}
 function act(f,inp){
  const c=f.ch,o=other(f);
  if(f.hit>0)f.hit--;else f.combo=0; // sem empurrão ao apanhar
@@ -922,9 +934,10 @@ function act(f,inp){
  if(f.st==='crouch'&&!inp.down)f.st='idle';
  if(f.st==='charge'){if(!inp.special){f.st='idle';f.charge=0}else if(++f.charge>=CARGA)special(f);return grav(f)}
  if(busy){f.t--;if(f.st==='air'&&f.y>=FLOOR&&f.t<MOV.air.t-4)f.t=0;if(f.t<=0&&!f.air){f.st=f.y<FLOOR?'jump':'idle';f.hb=0}}
- if(f.st==='punch'&&inp.punch&&f.t<6&&f.cn<c.combo){f.cn++;f.cw=20;f.t=MOV.punch.t;f.done=0}
+ const bf=f.st==='punch'&&f.done&&f.bf?f.bf.k:0;
+ if(f.st==='punch'&&(inp.punch||bf==='punch')&&f.t<6&&f.cn<c.combo){f.cn++;f.cw=20;f.t=MOV.punch.t;f.done=0;f.bf=null;if(bf)SOM.vento()}
  // COMBOS: soco que acertou emenda num chute; chute que acertou emenda no especial
- else if(f.st==='punch'&&f.done&&inp.kick&&f.t<9){f.st='kick';f.t=MOV.kick.t;f.done=0;SOM.vento()}
+ else if(f.st==='punch'&&f.done&&(inp.kick||bf==='kick')&&f.t<9){f.st='kick';f.t=MOV.kick.t-(f.cpu?0:COMBO.ganha);f.done=0;f.bf=null;if(TUT&&f===P)TUT.emSoco=1;SOM.vento();inp={...inp,grab:0}}
  else if((f.st==='kick'||f.st==='sweep')&&f.done&&inp.special&&!f.cd&&f.t<14&&f.y>=FLOOR){special(f);if(TUT&&f===P)TUT.emenda=1;SOM.especial();pop(f.x,f.y-185*c.sy,'COMBO!','#D9622B')}
  const cedo=!f.done&&((f.st==='punch'&&f.t>=MOV.punch.t-5)||(f.st==='kick'&&f.t>=MOV.kick.t-5)); /* golpe recém-começado ainda pode virar agarrão */
  if((!busy||cedo)&&inp.grab&&agarra(f,o))return grav(f);
@@ -1043,9 +1056,9 @@ function leChute(c,p){
 function ai(c,p){
  const rc=leChute(c,p);
  const sq=c.soq||(c.soq={n:0,u:'',t:0,k:0}); /* socos seguidos do rival, sem misturar outro golpe */
- if(p.st==='punch'&&sq.u!=='punch'){sq.n++;sq.t=90;sq.k=Math.random()<.15+.75*(c.lv===undefined?.5:c.lv)}
+ if(p.st==='punch'&&(sq.u!=='punch'||p.cn>sq.cn)){sq.n++;sq.t=90;sq.k=Math.random()<.15+.75*(c.lv===undefined?.5:c.lv)}
  else if(['kick','sweep','air','special','crouch','grab'].includes(p.st)||--sq.t<=0)sq.n=0;
- sq.u=p.st;
+ sq.u=p.st;sq.cn=p.cn;
  if(sq.n>=4&&sq.k&&!c.hit&&c.y>=FLOOR&&p.st!=='down')return Math.abs(p.x-c.x)<=corpo(c)+corpo(p)+13?{grab:1}:{[p.x>c.x?'left':'right']:1};
  if(rc)return rc;
  const lv=c.lv===undefined?.5:c.lv,d=p.x-c.x,ad=Math.abs(d),ch=c.ch,R=Math.random,
@@ -1215,6 +1228,7 @@ function update(){
   if(mode==='tut'&&TUT&&infoTut()){prev={...K};prev2={...K2};return}
   if(maria){maria.t++;if(maria.t===110){say('FIGHT!',40);fala('Lutem!');SOM.bip()}maria.x+=maria.t<60?6:maria.t<110?0:6;if(maria.x>W+60)maria=null}
   if(msgT>0)msgT--;
+  guardaGolpe(P,K,prev);if(mode==='vs')guardaGolpe(C,K2,prev2);
   if(pausa>0){pausa--;for(const f of[P,C])if(f.trem>0)f.trem--;}
   else if(!maria||maria.t>110){
    const ox=P.x,oxC=C.x;
@@ -1552,7 +1566,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-p1';
+const BUILD='2026-12-27-q1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
@@ -3493,8 +3507,8 @@ const CAPS=[
  {k:'defesa',ic:'🛡️',n:'DEFESA E COMBO',s:'Como apanhar menos e bater mais',p:[
   ()=>({t:'DEFENDER',il:(x,y,w,h)=>{manFundo(0,x,y,w,h);const on=tick%80>12&&tick%80<50,b=on&&tick%80>24&&tick%80<42,by=y+h-30;manFig(ROSTER[0],x+112,by,.54,1,{blk:on?1:0});manFig(ROSTER[1],x+186,by,.54,-1,on?{st:'kick',t:11}:{});if(b){g.save();g.strokeStyle='#bfe4ff';g.lineWidth=4;g.beginPath();g.arc(x+118,by-50,42,-1,1);g.stroke();g.restore();txt('DEFESA!',x+112,y+34,7,ID.osso,'center',1)}manPad(x,y+h-60,w,on?['left']:[])},
    its:[['COMO','Segure para trás, longe do rival, sem apertar golpe.'],['O QUE FAZ','Você leva só 15% do dano e não cai.'],['AGACHADO','Segure '+NB('down')+' e para trás: assim a rasteira também é bloqueada.'],['NÃO DEFENDE','Agarrão, golpe pelas costas e a bundada do Patrick.'],['NO AR','Pulando não dá para defender.']],dica:'Trocou de lado com o rival? O "para trás" também troca.'}),
-  ()=>({t:'COMBOS',il:(x,y,w,h)=>{px('#160f0b',x,y,w,h);[[['punch','punch','punch'],'SOCOS SEGUIDOS'],[['kick','special'],'CHUTE E ESPECIAL'],[['punch','kick','special'],'COMBO COMPLETO']].forEach(([l,n],i)=>{const by=y+8+i*55,a=ciclo(3,90)===i?Math.floor(tick%90/22):-1;txt(n,x+14,by+12,5.6,ID.telha,'left',1);l.forEach((b,k)=>{manTecla(NB(b),x+30+k*76,by+18,k===a,46);if(k)txt('▶',x+16+k*76,by+34,6,'#f1c40f','center',1)})})},
-   its:[['REGRA','O soco só vira chute, e o chute só vira especial, se o golpe acertou. Aperte logo no impacto.'],['SOCO + SOCO','Aperte de novo no instante em que o primeiro acertar. O ritmo é curto.'],['SOCO + CHUTE','O tempo é curto: aperte o chute assim que o soco acertar.'],['CHUTE + ESPECIAL','O mais fácil de acertar. Precisa do especial carregado.'],['QUEDA','O terceiro golpe seguido derruba o rival.']],dica:'Treine no CONTRA A MÁQUINA, nível FÁCIL.'}),
+  ()=>({t:'COMBOS',il:(x,y,w,h)=>{px('#160f0b',x,y,w,h);[[['punch','punch','kick'],'SOCO, SOCO E CHUTE'],[['kick','special'],'CHUTE E ESPECIAL'],[['punch','kick','special'],'COMBO COMPLETO']].forEach(([l,n],i)=>{const by=y+8+i*55,a=ciclo(3,90)===i?Math.floor(tick%90/22):-1;txt(n,x+14,by+12,5.6,ID.telha,'left',1);l.forEach((b,k)=>{manTecla(NB(b),x+30+k*76,by+18,k===a,46);if(k)txt('▶',x+16+k*76,by+34,6,'#f1c40f','center',1)})})},
+   its:[['REGRA','O soco só vira chute, e o chute só vira especial, se o golpe acertou. Pode apertar um pouco antes: o jogo guarda.'],['SOCO + SOCO','Aperte de novo em seguida. '+ROSTER.filter(c=>c.combo===1).map(nomeDe).join(', ').replace(/, ([^,]*)$/,' e $1')+' não emendam soco com soco.'],['SOCO + CHUTE','Aperte o soco e, logo em seguida, o chute. Vale para todos.'],['CHUTE + ESPECIAL','Aperte quando o chute acertar. Precisa do especial carregado.'],['QUEDA','O terceiro golpe seguido derruba o rival.']],dica:'Treine no CONTRA A MÁQUINA, nível FÁCIL.'}),
   ()=>({t:'O ESPECIAL',il:manDemo([['ESPECIAL',['special'],'special','hurt']],1),its:[['QUANDO','A linha fina embaixo do nome precisa estar cheia. Ela começa cheia.'],['RECARGA','Cerca de 3 segundos depois de usar.'],['ONDE','Só sai com os pés no chão.'],['CADA UM TEM O SEU','Tem de longe, de perto, de defesa e de cura. Veja no capítulo LUTADORES.'],['TRANSFORMAÇÃO','Castor e Pingu mudam de forma ao acertar 3 especiais no mesmo round.']]})]},
  {k:'lutadores',ic:'🧑‍🤝‍🧑',n:'LUTADORES',s:N+' fichas: especial e como usar',p:[
   ()=>({t:'O QUE MUDA ENTRE ELES',il:(x,y,w,h)=>{manFundo(1,x,y,w,h);const i=ciclo(N-2,120);[0,1,2].forEach(k=>manFig(ROSTER[i+k],x+54+k*96,y+h-10,.6,1))},its:[['VELOCIDADE','O quanto anda.'],['FORÇA','O quanto cada golpe tira.'],['PULO','A altura do salto.'],['ALCANCE','De que distância acerta.'],['ESPECIAL','O golpe que só ele tem.'],['LIBERADOS E TRANCADOS',ROSTER.filter(c=>!c.ex).length+' já vêm abertos. '+LOJA().filter(l=>l.tipo==='pers').length+' estão na loja e '+CASAS.length+' são os guardiões da Trilha.']],dica:'Vá para a próxima página para ver a ficha de cada um.'}),
