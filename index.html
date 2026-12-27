@@ -143,7 +143,7 @@ const ROSTER=[
    sp:'dive',spNome:'BALEIA BELUGA',spDesc:'Mergulha no chão e sai de bundada'}),
  M({nome:'NABA',tipo:'ALCANCE',sx:0.98,sy:1.02,spd:3.4,reach:1.3,combo:3,pow:.9,pele:'#f1d0b0',roupa:'#d35400',acc:['oculos','regata','basquete'],
    sp:'dunk',spNome:'ENTERRADA',spDesc:'Salta e enterra a bola no rival'}),
- M({nome:'CASTOR',tipo:'VELOZ',sx:0.92,sy:0.86,spd:4.4,jump:11,pow:1.1,reach:.85,pele:'#d9a070',roupa:'#8e5a2b',calca:'#2a3d5c',acc:['dentes','bigode'],
+ M({nome:'CASTOR',tipo:'VELOZ',sx:0.92,sy:0.9,spd:4.4,jump:11,pow:1.1,reach:.85,pele:'#d9a070',roupa:'#8e5a2b',calca:'#2a3d5c',acc:['dentes','bigode'],
    sp:'pounce',spNome:'DENTADA',spDesc:'Acerte 3 dentadas e vira Castor Guerreiro'}),
  M({nome:'PAPITO',tipo:'ALCANCE',sx:0.93,sy:0.94,spd:3,jump:9,pow:1.15,reach:1.2,combo:1,pele:'#f2c6a8',roupa:'#5b3a29',hair:'careca',cabelo:'#c8862a',acc:['viking'],
    sp:'headbutt',spNome:'CABEÇADA VIKING',spDesc:'Abaixa e avança de cabeça'}),
@@ -159,7 +159,7 @@ const ROSTER=[
    sp:'proj',pt:'bola',delay:8,pose:'chute',spNome:'CHUTE DE BICO',spDesc:'Chuta uma bola que vai quicando'}),
  M({nome:'PINGU',tipo:'EQUILIBRADO',pele:'#e0b088',roupa:'#1a1a1a',hair:'longo',cabelo:'#3a2214',acc:['barba','heroi'],
    sp:'proj',pt:'tijolo',count:2,gap:10,spNome:'TIJOLADA',spDesc:'Acerte 3 tijolos e vira pinguim'}),
- M({nome:'BONA',tipo:'TANQUE',sx:0.9,sy:0.86,spd:2.8,jump:8.5,pow:1.1,armor:1,reach:.9,combo:2,pele:'#e3a77c',roupa:'#c8b48a',calca:'#c8b48a',hair:'curto',cabelo:'#141010',acc:['barba','semcamisa','short'],
+ M({nome:'BONA',tipo:'TANQUE',sx:0.9,sy:0.9,spd:2.8,jump:8.5,pow:1.1,armor:1,reach:.9,combo:2,pele:'#e3a77c',roupa:'#c8b48a',calca:'#c8b48a',hair:'curto',cabelo:'#141010',acc:['barba','semcamisa','short'],
    sp:'soneca',spNome:'SONECA',spDesc:'Toca a flauta verde, dorme e recupera a vida (2x por luta)'}),
  M({nome:'PAJÉ',tipo:'ALCANCE',sx:1,sy:0.97,spd:3,reach:1.2,pele:'#d9a070',roupa:'#6e6e6e',calca:'#4a4a4a',hair:'longo',cabelo:'#5a5a5a',acc:['barba'],
    sp:'wall',spNome:'SORRISO BLINDADO',spDesc:'Os dentes crescem e viram um escudo'}),
@@ -333,7 +333,7 @@ const FRASES={
  'BONA':['Bora resolver rápido que depois tem cochilo.','Acordei agora, mas já tô pronto.'],
  'PAJÉ':['Na lua cheia o pajé anuncia: tua derrota é a profecia.','O espírito da mata me guia, hoje tu apanha com poesia.'],
  'BIRCA':['Chegou quem faltava pra festa.','Segura essa que lá vem bagunça.'],
- 'RAFÃO':['Presta atenção que vai cair na prova.','Senta que a aula vai começar.'],
+ 'RAFÃO':['Leia o Livro!'],
  'VETERA':['Calma, calouro. Primeiro a gente conversa.','Na rep tudo se resolve... às vezes no braço.'],
  'PINTOLA':['Tamanho não é documento.','Baixinho, mas invocado.'],
  'MICHEL':['Chego antes de você piscar.','Aquece aí que eu já tô no quilômetro dez.'],
@@ -1286,7 +1286,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-a1';
+const BUILD='2026-12-27-d1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
@@ -1837,9 +1837,13 @@ function drawLojaMaria(){fundoSel();g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,
  txt(it.tipo==='casa'?'Compre a chave e vença o guardião na casa dele pra liberar.':(it.ch?it.ch.spNome+': '+it.ch.spDesc:''),390,313,5.2,ID.osso,'center',1);
  txt(LM.msg||('💾 '+codigoBF()),390,329,5,LM.msg?'#f1c40f':'#7fe08a','center',1);
  rodape(touch?[['★','COMPRAR','ok'],['SOCO','VOLTAR','kick']]:[[TCONF(),'COMPRAR','ok'],[TEXTRA(),'CÓDIGO','special'],[TVOLTA(),'VOLTAR','kick']])}
-// ===== SORTE COM GIGANTE: aposta tokens. Retorno médio ~73%: perde em ~50% das giradas, empata (2 iguais) em ~46%, lucra (3 iguais) em ~4% =====
-const SIMB=[{e:'🪳',w:26,x:4},{e:'🩴',w:22,x:5},{e:'🍕',w:18,x:8},{e:'🍺',w:14,x:12},{e:'🔑',w:10,x:25},{e:'7️⃣',w:6,x:60}],SLW=SIMB.reduce((a,b)=>a+b.w,0);
-const sorteia=()=>{let r=Math.random()*SLW;for(let i=0;i<SIMB.length;i++){r-=SIMB[i].w;if(r<0)return i}return 0};
+// ===== SORTE COM GIGANTE: aposta tokens. Retorno médio ~88%: perde em ~53% das giradas, empata (2 iguais) em 40%, lucra (3 iguais) em ~7% =====
+/* c = chances de sair o trio, em 10.000 giradas. Retorno = PAR2/10000 + soma de c*x/10000. Se mexer, manter abaixo de 1 e a derrota acima de 50% (a ajuda do menu diz isso) */
+const SIMB=[{e:'🪳',c:250,x:4},{e:'🩴',c:200,x:5},{e:'🍕',c:160,x:8},{e:'🍺',c:80,x:12},{e:'🔑',c:15,x:25},{e:'7️⃣',c:3,x:60}],PAR2=4000;
+/* sorteia primeiro o resultado (trio, par ou nada) e depois monta os 3 rolos de acordo com ele */
+const sorteia=()=>{let r=Math.random()*10000;for(let i=0;i<SIMB.length;i++){r-=SIMB[i].c;if(r<0)return[i,i,i]}
+ const s=SIMB.map((_,i)=>i);for(let i=s.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[s[i],s[j]]=[s[j],s[i]]}
+ if(r<PAR2){const f=[s[0],s[0],s[0]];f[Math.random()*3|0]=s[1];return f}return s.slice(0,3)};
 let SL={ap:1,rol:[0,1,2],gira:0,fim:[0,0,0],msg:'',ganho:0};
 function updSlot(){const A=[1,3,5];
  if(SL.gira>0){SL.gira--;for(let i=0;i<3;i++)if(SL.gira>i*18)SL.rol[i]=(Math.random()*SIMB.length)|0;else SL.rol[i]=SL.fim[i];
@@ -1850,7 +1854,7 @@ function updSlot(){const A=[1,3,5];
  if(press('left')){const i=A.indexOf(SL.ap);SL.ap=A[(i+2)%3]}if(press('right')||press('special')){const i=A.indexOf(SL.ap);SL.ap=A[(i+1)%3]}
  if(tap){const t=tap;tap=null;if(t.y>=296&&t.x>=165&&t.x<328){SL.ap=A[(A.indexOf(SL.ap)+1)%3];return}if(t.x<190||t.x>535||t.y<46)return;K.ok=1;prev.ok=0} /* clicar na aposta troca o valor; na máquina, gira */
  if(press('punch')||press('ok')||tap){tap=null;if(TOK.t<SL.ap){SL.msg='SEM TOKENS PRA ESSA APOSTA';return}
-  TOK.t-=SL.ap;salvaTok();SL.fim=[sorteia(),sorteia(),sorteia()];SL.gira=70;SL.msg='';SL.ganho=0;SOM.vento()}}
+  TOK.t-=SL.ap;salvaTok();SL.fim=sorteia();SL.gira=70;SL.msg='';SL.ganho=0;SOM.vento()}}
 function drawSlot(){fundoSel();g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,0,W,360);
  px(ID.preto,0,0,W,44);px(ID.telha,0,44,W,2);txt('SORTE COM GIGANTE',W/2,30,11,ID.osso,'center',1);txt('🪙 '+TOK.t,W-16,30,9,'#f1c40f','right',1);
  // o Gui Seade (sprite): ri quando a pessoa perde, aponta quando ganha
