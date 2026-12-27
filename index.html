@@ -913,7 +913,7 @@ function act(f,inp){
  if(f.saiu>0)f.saiu--;
  if(f.prep>0){if(f.st!=='special')f.prep=0;else if(!--f.prep){f.vy=-12.5;f.air={dmg:16,vx:0,s:'DUNK!'};SOM.pulo()}}
  if(f.air&&f.air.s==='DUNK!'){if(f.st!=='special'&&f.y<FLOOR)f.air.vx=0;else if(!f.enterrou&&f.vy<6){ /* mira: chega com a bola em cima da cabeça */const falta=Math.max(4,(8.5-f.vy)*2),foge=f.mira===undefined?0:Math.max(0,(o.x-f.mira)*f.face),dx=(o.x-f.x)*f.face-46+Math.min(34,foge*falta);f.mira=o.x;f.air.vx=Math.max(-1.5,Math.min(6.2,dx/falta))}}
- if(f.air&&f.air.s==='PLOFT!'){const k=Math.min(1,(f.vy+10)/9);f.lift=f.done?Math.max(0,(f.lift||0)-3.2):58*k}else f.lift=0; /* sobe mais alto no desenho; o alcance do golpe é o mesmo */
+ if(f.air&&f.air.s==='PLOFT!'){const k=Math.min(1,(f.vy+10)/9);f.lift=f.done?Math.max(0,(f.lift||0)-3.2):f.vy>2.5?58:22*k}else f.lift=0; /* sobe mais alto no desenho; o alcance do golpe é o mesmo */
  if(f.wind>0){f.wind--;if(!f.wind)f.dash=14}
  const busy=f.st==='punch'||f.st==='kick'||f.st==='sweep'||f.st==='air'||f.st==='special'||f.st==='hurt'||f.st==='block';
  // DEFESA: segurar para trás (lado oposto ao rival), no chão e sem atacar
@@ -1552,7 +1552,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-o1';
+const BUILD='2026-12-27-p1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
@@ -1587,7 +1587,7 @@ function poseOf(f){
  if(st==='special'&&f.pinguim&&temQ(f,'s1')){const u=28-f.t;return u<3?'s1':u<7?'s2':u<20?(u%6<3?'s3':'s4'):u<24?'s5':'s6'} /* agacha, mergulha, desliza de barriga, freia e levanta */
  if(st==='special'&&f.ch.sp==='dunk'&&!f.pinguim&&temQ(f,'d1'))return f.prep>0?'d1':f.enterrou?'d5':f.vy<-5?'d2':f.vy<3?'d3':'d4';
  if(f.saiu>0&&(st==='idle'||st==='special')){if(f.ch.sp==='dunk'&&temQ(f,'d6'))return 'd6';if(f.ch.sp==='dive'&&temQ(f,'m6'))return 'm6'}
- if(st==='special'&&f.air&&f.air.s==='PLOFT!'&&temQ(f,'m4'))return f.done?'m5':f.vy<-4?'m3':'m4';
+ if(st==='special'&&f.air&&f.air.s==='PLOFT!'&&temQ(f,'m4'))return f.done||f.vy>2.5?'m5':f.vy<-5?'m3':'m4'; /* sobe de costas, short cai no alto e desce de bundada */
  if(st==='flauta')return 'special';if(st==='dorme'||st==='acorda')return st;
  if(f.ssj>0&&f.ssj<25&&!f.pinguim&&imgOk('niebas_pwind')&&imgOk('niebas_ta0'))return(f.ssj-1)%8<4?'punch':'pwind';
  if(st==='fake'||st==='special'||f.air||f.dash>0||f.ssj>0)return 'special';
@@ -1816,9 +1816,9 @@ function gelo(f){if(!f.pinguim||f.st!=='special'||f.t>21||f.t<8||!PINGO())return
  for(let i=0;i<5;i++){G.globalAlpha=.5-i*.07;G.fillStyle=i%2?'#dff4ff':'#9fd8f7';G.fillRect(Math.round(f.x-d*40-(d>0?k*(1-i*.13):0)),FLOOR-3+i*2-(i%2)*3,Math.max(0,k*(1-i*.13)),2)}
  G.globalAlpha=.9;for(let i=0;i<9;i++){const a=(tick*3+i*7)%20,x=f.x+d*(70-a*4.5-i*4),y=FLOOR-4-Math.sin(a/20*Math.PI)*(10+i%4*8);G.fillStyle=i%3?'#fff':'#bfe8ff';G.fillRect(Math.round(x),Math.round(y),3,3)}G.restore()}
 /* PATRICK: antes de sumir no chão ele agacha na beirada e mergulha de cabeça */
-function mergulho(f){const u=45-f.dive;if(f.mx===undefined||!temQ(f,'m2'))return;if(u>8)aguaPula(f.mx+f.md*62,u-8,1);if(u>17)return;const nm=u<5?'patrick_m1':'patrick_m2',m=SMETA[nm],sc=escS(f),k=Math.max(0,(u-5)/12);
+function mergulho(f){const u=45-f.dive;if(f.mx===undefined||!temQ(f,'m2'))return;if(u>8)aguaPula(f.mx+f.md*62,u-8,1);if(u>21)return;const nm=u<5?'patrick_m1':'patrick_m2',m=SMETA[nm],sc=escS(f),k=Math.max(0,(u-5)/16);
  G.save();G.beginPath();G.rect(-60,-80,W+120,FLOOR+82);G.clip();G.imageSmoothingEnabled=false;
- G.translate(Math.round(f.mx+f.md*(u<5?0:16+k*34)),Math.round(u<5?FLOOR:FLOOR-34*Math.sin(Math.min(1,k*2.2)*Math.PI)*(k<.46?1:0)+Math.max(0,k-.3)*285));G.scale(f.md,1);if(u>=5)G.rotate(k*.55);
+ G.translate(Math.round(f.mx+f.md*(u<5?0:16+k*34)),Math.round(u<5?FLOOR:FLOOR-34*Math.sin(Math.min(1,k*2.2)*Math.PI)*(k<.46?1:0)+Math.max(0,k-.38)*235));G.scale(f.md,1);if(u>=5)G.rotate(k*.55);
  G.drawImage(SPR[nm],-m.ax*sc,-m.h*sc,m.w*sc,m.h*sc);G.restore()}
 function aguaPula(x,u,z){if(u<0||u>18)return;G.save();for(let i=0;i<16;i++){const a=-Math.PI*(.12+.76*i/15),v=(5+(i*37%10)*.45)*z,X=x+Math.cos(a)*v*u*.8,Y=FLOOR+Math.sin(a)*v*u+.36*u*u;if(Y>FLOOR+3)continue;G.fillStyle=i%3?'#8fd3f5':'#fff';const q=i%4?3:5;G.fillRect(Math.round(X),Math.round(Y),q,q)}
  G.globalAlpha=1-u/18;G.strokeStyle='#d8f3ff';G.lineWidth=2;G.beginPath();G.ellipse(x,FLOOR+2,12+u*3*z,3+u*.35,0,0,7);G.stroke();G.restore()}
