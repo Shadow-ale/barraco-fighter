@@ -588,6 +588,12 @@ SOM.buzina=()=>{for(const x of[0,.2])EM(x,()=>{tom(415,410,.13,'square',.09);tom
 SOM.motor=()=>{for(let i=0;i<14;i++)EM(i*.055,()=>tom(70+i*2,48,.06,'sawtooth',.1))};
 SOM.coro=()=>{for(const[n,x]of[[262,0],[330,.12],[392,.24],[523,.36]])EM(x,()=>tom(n,n*1.002,1.1,'triangle',.09))};
 SOM.torcida=()=>{ruido(.7,.16,1500);for(const n of[196,247,294])tom(n,n*1.12,.5,'sawtooth',.05)};
+/* risada da turma: cinco vozes de "ha ha ha" sintetizadas, cada uma no seu tom e no seu ritmo */
+SOM.risada=()=>{const a=audio();if(!a)return;[[118,.17,0],[150,.15,.12],[172,.14,.3],[132,.18,.22],[190,.13,.42]].forEach(([f0,passo,ini])=>{for(let i=0;i<9;i++){
+  const t=a.currentTime+ini+i*passo,f=f0*(1.25-i*.045),o=a.createOscillator(),gn=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.15,t);o.frequency.linearRampToValueAtTime(f*.85,t+passo*.7);
+  gn.gain.setValueAtTime(.001,t);gn.gain.exponentialRampToValueAtTime(.55*(1-i*.08),t+.02);gn.gain.exponentialRampToValueAtTime(.001,t+passo*.75);
+  for(const[fq,q]of[[760,6],[1250,8]]){const b=a.createBiquadFilter();b.type='bandpass';b.frequency.value=fq;b.Q.value=q;o.connect(b).connect(gn)}
+  gn.connect(a.destination);o.start(t);o.stop(t+passo)}})};
 let vozAte=0,vozOn=0;
 /* true enquanto a frase ainda está sendo falada: ninguém corta no meio */
 const falando=()=>performance.now()<vozAte||(vozOn&&performance.now()<vozAte+4000);
@@ -1269,7 +1275,8 @@ function update(){
    }
   }
  }else if(scene==='ko'){
-  msgT--;if(msgT<=0&&!koShown){koShown=1;if(koWin){koWin.force='win';koWin.st='idle';koWin.y=FLOOR;koWin.air=null;koWin.dive=0}say(koWin?(mode==='vs'?(koWin===P?'P1':'P2')+' · '+nomeDe(koWin.ch)+' VENCE':koWin===P?'VOCÊ VENCEU':nomeDe(koWin.ch)+' VENCE'):'EMPATE',100);if(koWin&&koWin.hp>=100)fx.push({k:'txt',x:W/2,y:220,s:'PERFECT',col:'#D9622B',t:90});
+  msgT--;if(!koShown&&msgT===40&&koWin&&stage===2&&mode!=='casa')SOM.risada(); /* a turma ri de quem perdeu; no empate ninguém ri */
+  if(msgT<=0&&!koShown){koShown=1;if(koWin){koWin.force='win';koWin.st='idle';koWin.y=FLOOR;koWin.air=null;koWin.dive=0}say(koWin?(mode==='vs'?(koWin===P?'P1':'P2')+' · '+nomeDe(koWin.ch)+' VENCE':koWin===P?'VOCÊ VENCEU':nomeDe(koWin.ch)+' VENCE'):'EMPATE',100);if(koWin&&koWin.hp>=100)fx.push({k:'txt',x:W/2,y:220,s:'PERFECT',col:'#D9622B',t:90});
    if(mode==='tut'&&koWin===P)koWin.wins=2;
    if(koWin&&koWin.wins>=META()){winQ={f:koWin,s:koWin.pinguim?noot()+' '+noot():fraseVit(koWin.ch)};msgT=190;setTimeout(()=>{if(!winQ)return;if(winQ.f.pinguim){SOM.noot();setTimeout(()=>SOM.noot(),750);vozAte=performance.now()+1600}else fala(winQ.s)},900)}else winQ=null}
   else if(msgT<=0&&!falando()){ /* espera a frase terminar */if(P.wins>=META()||C.wins>=META()){
@@ -1566,7 +1573,7 @@ const S3=document.createElement('canvas');S3.width=SW/2;S3.height=SH/2;const s3=
 const SPR={},SMETA={};
 const KEY={'XANDÃO':'xandao',GIGA:'giga',CALTINHO:'caltinho',GUSTAVO:'gustavo',GUARA:'guara',PATRICK:'patrick',NABA:'naba',CASTOR:'castor',PAPITO:'papito',LUB:'lub',TORU:'kim',WILL:'will',NIEBAS:'niebas',BENEGOL:'benegol',PINGU:'pingu',BONA:'bonaf','PAJÉ':'pajef',BIRCA:'birca',MICHEL:'michel',MINEIRO:'mineiro','JORGE OURO':'jorgeo','RAFÃO':'rafao',VETERA:'vetera',PINTOLA:'pintola',PELADO:'pelado',JORGE:'jorge'};
 /* BUILD: troque a versão a cada publicação. Força o navegador a baixar as artes novas (sem ele, pode usar PNG antigo do cache) */
-const BUILD='2026-12-27-q1';
+const BUILD='2026-12-27-r1';
 fetch('sprites/meta.json?v='+BUILD,{cache:'no-cache'}).then(r=>r.json()).then(m=>{Object.assign(SMETA,m);const pac=new Set();for(const k in m){if(m[k].q){pac.add(k.split('_')[0]);continue}const i=new Image();i.src='sprites/'+k+'.png?v='+BUILD;SPR[k]=i}
  /* quadros novos vêm num pacote por lutador (q_<lutador>.json), para caber no limite de arquivos; até chegar, o jogo usa as poses antigas */
  for(const p of pac)fetch('sprites/q_'+p+'.json?v='+BUILD).then(r=>r.json()).then(q=>{for(const k in q){const i=new Image();i.src='data:image/png;base64,'+q[k];SPR[k]=i}}).catch(()=>{})}).catch(()=>{});
@@ -1936,13 +1943,14 @@ let AGUA=[];
 /* A turma no canto da piscina, com água pela cintura, tomando cerveja e vendo a luta. Quem está lutando sai do grupo. */
 const TURMA=[['XANDÃO',2,515,257],['CALTINHO',1,561,255],['GUARA',4,608,256],['GIGA',0,537,273],['PATRICK',3,587,273]]; /* nome, desenho, x, linha d'água */
 function drawTurma(){if(!imgOk('cen_t0a'))return;
- const festa=scene==='ko'||[P,C].some(f=>f.st==='down');
+ const ri=scene==='ko'&&koWin&&(koShown||msgT<=42)&&imgOk('cen_t0r0'),festa=scene==='ko'||[P,C].some(f=>f.st==='down');
  TURMA.forEach(([nome,n,x,y],i)=>{if([P,C].some(f=>f.ch.nome===nome))return;
-  const c=(tick+i*97)%(330+i*34),bebe=!festa&&c<75,nm='cen_t'+n+(bebe?'b':'a'),m=SMETA[nm];
-  const b=festa?-Math.abs(Math.sin(tick/6+i*1.3))*5:Math.sin(tick/26+i*1.7)*1.2,topo=Math.round(y-53+b);
-  G.save();G.beginPath();G.rect(x-40,y-70,80,70);G.clip();G.imageSmoothingEnabled=false;G.drawImage(SPR[nm],x-Math.round(m.ax),topo);G.restore();
+  const c=(tick+i*97)%(330+i*34),bebe=!festa&&c<75,ap=SMETA['cen_t'+n+'r1']&&(tick+i*37)%110<55,nm='cen_t'+n+(ri?(ap?'r1':'r0'):bebe?'b':'a'),m=SMETA[nm]; /* rindo: ora segura a barriga, ora aponta */
+  const b=ri?-Math.abs(Math.sin(tick/3.2+i*1.3))*3:festa?-Math.abs(Math.sin(tick/6+i*1.3))*5:Math.sin(tick/26+i*1.7)*1.2,topo=Math.round(y-53+b);
+  G.save();G.beginPath();G.rect(x-70,y-70,120,70);G.clip();G.imageSmoothingEnabled=false;G.drawImage(SPR[nm],x-Math.round(m.ax),topo);G.restore();
   const l=19+(n===0?6:n===3?3:0)+Math.round(Math.sin(tick/14+i)*2); /* ondinha em volta da cintura e sombra na água */
-  G.fillStyle='rgba(10,90,120,.35)';G.fillRect(x-l+2,y,l*2-4,3);G.fillStyle='rgba(235,253,255,.85)';G.fillRect(x-l,y-1,l*2,1);G.fillStyle='rgba(235,253,255,.45)';G.fillRect(x-l+5,y+3,l*2-10,1)})}
+  G.fillStyle='rgba(10,90,120,.35)';G.fillRect(x-l+2,y,l*2-4,3);G.fillStyle='rgba(235,253,255,.85)';G.fillRect(x-l,y-1,l*2,1);G.fillStyle='rgba(235,253,255,.45)';G.fillRect(x-l+5,y+3,l*2-10,1)});
+ if(ri)for(let i=0;i<3;i++){const c=(tick+i*24)%72,x=[498,556,612][i];if(c<54)txt(i===1?'HA HA!':'HA!',x+Math.sin(c/7)*2,196-i%2*9-c*.4,9,'#ffd23f','center',1)}}
 function brilhoAgua(){for(let i=0;i<16;i++){const b=Math.sin(tick/18+i*2.1);if(b<.2)continue;const y=246+(i*11)%26,x=120+(276-y)*1.2+((i*97+tick*.12)%470);G.fillStyle='rgba(255,255,255,'+(b*.55)+')';G.fillRect(x|0,y,6+(i%3)*5,1)}}
 function agua(x,forte){const g0=[],n=forte?80:16;
  for(let i=0;i<n;i++){const tras=forte&&i%3===0; /* um terço sobe da própria piscina, atrás do lutador */
